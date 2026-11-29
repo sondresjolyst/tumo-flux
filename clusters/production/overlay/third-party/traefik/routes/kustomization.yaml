@@ -9,4 +9,5 @@ resources:
 - altinnendata-api-health
 - nstuning-api-health
 - pyttogpanne-api-health
+- treeclicker-api-health
 - garge-api-health
