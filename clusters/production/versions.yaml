@@ -20,7 +20,7 @@ data:
   NSTUNING_APP_VERSION: 0.1.37 # https://artifacthub.io/packages/helm/tumogroup/nstuning-app
   ALTINNENDATA_API_VERSION: 0.1.40 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-api
   ALTINNENDATA_APP_VERSION: 0.1.41 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-app
-  PYTTOGPANNE_API_VERSION: 0.1.16 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-api
+  PYTTOGPANNE_API_VERSION: 0.1.17 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-api
   PYTTOGPANNE_APP_VERSION: 0.1.14 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-app
   SJOLYSTINNOVATION_APP_VERSION: 0.1.16 # https://artifacthub.io/packages/helm/tumogroup/sjolystinnovation-app
   TUMOGROUP_MONITOR_VERSION: 0.1.4 # https://artifacthub.io/packages/helm/tumogroup/tumogroup-monitor
