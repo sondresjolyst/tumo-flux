@@ -1,0 +1,13 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: treeclicker-api
+  namespace: treeclicker-prod
+spec:
+  values:
+    ingress:
+      hosts:
+        - host: treeclicker-api.prod.tumogroup.com
+          paths:
+            - path: /
+              pathType: Prefix

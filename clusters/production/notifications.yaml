@@ -103,4 +103,10 @@ spec:
       namespace: traefik
     - kind: HelmRelease
       name: "*"
+      namespace: treeclicker-dev
+    - kind: HelmRelease
+      name: "*"
+      namespace: treeclicker-prod
+    - kind: HelmRelease
+      name: "*"
       namespace: tumogroup-monitor-prod
