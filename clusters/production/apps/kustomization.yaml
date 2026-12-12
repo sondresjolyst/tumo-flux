@@ -18,6 +18,8 @@ resources:
   - ../../../components/third-party/pyttogpanne
   - ../../../components/third-party/pyttogpanne-api
   - ../../../components/third-party/pyttogpanne-app
+  - ../../../components/third-party/treeclicker
+  - ../../../components/third-party/treeclicker-api
   - ../../../components/third-party/sjolystinnovation
   - ../../../components/third-party/sjolystinnovation-app
   - ../../../components/third-party/home-assistant
@@ -86,6 +88,22 @@ patches:
       name: pyttogpanne-app
   - path: ../overlay/third-party/pyttogpanne-app/helmRelease-dev.yaml
   - path: ../overlay/third-party/pyttogpanne-app/helmRelease-prod.yaml
+  - path: ../overlay/third-party/treeclicker-api/helmRelease.yaml
+    target:
+      kind: HelmRelease
+      name: treeclicker-api
+  - path: ../overlay/third-party/treeclicker-api/helmRelease-dev.yaml
+  - path: ../overlay/third-party/treeclicker-api/helmRelease-dev-env.yaml
+    target:
+      kind: HelmRelease
+      name: treeclicker-api
+      namespace: treeclicker-dev
+  - path: ../overlay/third-party/treeclicker-api/helmRelease-prod.yaml
+  - path: ../overlay/third-party/treeclicker-api/helmRelease-prod-env.yaml
+    target:
+      kind: HelmRelease
+      name: treeclicker-api
+      namespace: treeclicker-prod
   - path: ../overlay/third-party/sjolystinnovation-app/helmRelease.yaml
     target:
       kind: HelmRelease
@@ -154,3 +172,4 @@ replacements:
   - path: ../overlay/third-party/pyttogpanne-api/replacements.yaml
   - path: ../overlay/third-party/pyttogpanne-app/replacements.yaml
   - path: ../overlay/third-party/sjolystinnovation-app/replacements.yaml
+  - path: ../overlay/third-party/treeclicker-api/replacements.yaml

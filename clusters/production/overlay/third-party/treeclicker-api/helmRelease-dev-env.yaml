@@ -1,0 +1,6 @@
+# The origin differs per namespace. A JSON patch appends it, because a strategic merge would replace the list from helmRelease.yaml.
+- op: add
+  path: /spec/values/env/-
+  value:
+    name: CORS__ALLOWEDORIGINS__0
+    value: "https://dev.sjolystinnovation.no"
