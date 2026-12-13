@@ -38,6 +38,10 @@ spec:
         secretKeyRef:
           key: SEED__ADMINPASSWORD
           name: treeclicker-api-secrets
+      - name: GOOGLEPLAY__SERVICEACCOUNTJSON
+        secretKeyRef:
+          key: GOOGLEPLAY__SERVICEACCOUNTJSON
+          name: treeclicker-api-secrets
       # The allowed origin differs per namespace, see helmRelease-dev-env.yaml and helmRelease-prod-env.yaml.
     podLabels:
       logformat: serilog
