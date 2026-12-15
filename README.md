@@ -47,9 +47,13 @@ repos.
 - Runner pods run as a non-root user without a service account token. They
   reach only DNS and the public internet.
 - Each runner pod gets an NFS volume from the `nfs-ephemeral` StorageClass at
-  `/home/runner/_work`. It also holds the tool cache, and it is deleted with
-  the pod. Local disk only holds the container layer and logs, so workflows
-  keep large downloads and caches under the work dir.
+  `/home/runner/_work`. It is deleted with the pod. Local disk only holds the
+  container layer and logs.
+- The runner puts `/tmp`, the tool cache and the Gradle, npm, XDG and Android
+  SDK caches on that volume, through mounts and environment variables.
+  Workflows need no settings for it.
+- If the NAS or democratic-csi is down, runner pods stay Pending and jobs wait
+  until GitHub times them out.
 - Every scale set has the label `tumo-runner`, so a workflow uses
   `runs-on: tumo-runner`. The treeclicker trial sets carry their own labels,
   `tumo-runner-cpu4` and `tumo-runner-cpu6`.

@@ -58,17 +58,36 @@ spec:
           - name: runner
             # The tag has no v prefix, the release version has.
             image: ghcr.io/actions/actions-runner:${ACTIONS_RUNNER_VERSION#v}
-            command: ["/home/runner/run.sh"]
+            # The Android Gradle plugin fails when ANDROID_HOME does not exist, so the cache folders are made first.
+            command: ["/bin/sh", "-c"]
+            args:
+              - >-
+                mkdir -p "$GRADLE_USER_HOME" "$npm_config_cache" "$XDG_CACHE_HOME" "$ANDROID_HOME" "$ANDROID_USER_HOME"
+                && exec /home/runner/run.sh
+            # These keep the 5Gi of local disk for the container layer and logs only.
+            # Caches go to _work/_caches on the NFS volume. The runner never cleans that folder.
+            # It only cleans _temp, _actions and the repo folders under _work.
             env:
               # ruby/setup-ruby only uses its prebuilt Rubies under this path.
               - name: RUNNER_TOOL_CACHE
                 value: /opt/hostedtoolcache
+              - name: GRADLE_USER_HOME
+                value: /home/runner/_work/_caches/gradle
+              - name: npm_config_cache
+                value: /home/runner/_work/_caches/npm
+              - name: XDG_CACHE_HOME
+                value: /home/runner/_work/_caches/xdg
+              - name: ANDROID_HOME
+                value: /home/runner/_work/_caches/android-sdk
+              - name: ANDROID_SDK_ROOT
+                value: /home/runner/_work/_caches/android-sdk
+              - name: ANDROID_USER_HOME
+                value: /home/runner/_work/_caches/android-user
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
                 drop:
                   - ALL
-            # Local disk only holds the container layer and logs. Large downloads and caches go under the work dir.
             resources:
               requests:
                 cpu: "8"
@@ -81,9 +100,13 @@ spec:
             volumeMounts:
               - name: work
                 mountPath: /home/runner/_work
+              # The underscore names keep clear of the repo folders the runner makes under _work.
               - name: work
                 mountPath: /opt/hostedtoolcache
-                subPath: hostedtoolcache
+                subPath: _caches/hostedtoolcache
+              - name: work
+                mountPath: /tmp
+                subPath: _tmp
         volumes:
           # An NFS volume created with the pod and deleted with it.
           # The size is a first guess. It will be set from the disk use measured in the trial.
