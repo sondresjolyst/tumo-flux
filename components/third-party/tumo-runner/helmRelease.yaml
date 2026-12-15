@@ -15,6 +15,10 @@ spec:
   install:
     remediation:
       retries: 3
+  # Recreates a scale set or Role that was deleted by hand. The controller only adds
+  # annotations, labels, finalizers and spec.runnerScaleSetName, which the chart does not set.
+  driftDetection:
+    mode: enabled
   values:
     # The scale set takes the HelmRelease name, which must be unique in the namespace and at most 45 characters.
     # Workflows pick it with this label, so every repo uses runs-on: tumo-runner.
@@ -28,6 +32,18 @@ spec:
       name: arc-controller-gha-rs-controller
     minRunners: 0
     maxRunners: 1
+    # The listener pod runs in arc-systems. Only this container name is merged into it.
+    listenerTemplate:
+      spec:
+        containers:
+          - name: listener
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                cpu: 50m
+                memory: 128Mi
     template:
       spec:
         automountServiceAccountToken: false
@@ -52,25 +68,32 @@ spec:
               capabilities:
                 drop:
                   - ALL
-            # The Android SDK and NDK download at job time into the home folder, next to the Gradle cache.
+            # Local disk only holds the container layer and logs. Large downloads and caches go under the work dir.
             resources:
               requests:
                 cpu: "8"
                 memory: 16Gi
-                ephemeral-storage: 60Gi
+                ephemeral-storage: 5Gi
               limits:
                 cpu: "8"
                 memory: 16Gi
-                ephemeral-storage: 60Gi
+                ephemeral-storage: 5Gi
             volumeMounts:
               - name: work
                 mountPath: /home/runner/_work
-              - name: tool-cache
+              - name: work
                 mountPath: /opt/hostedtoolcache
+                subPath: hostedtoolcache
         volumes:
+          # An NFS volume created with the pod and deleted with it.
+          # The size is a first guess. It will be set from the disk use measured in the trial.
           - name: work
-            emptyDir:
-              sizeLimit: 30Gi
-          - name: tool-cache
-            emptyDir:
-              sizeLimit: 5Gi
+            ephemeral:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: nfs-ephemeral
+                  accessModes:
+                    - ReadWriteOnce
+                  resources:
+                    requests:
+                      storage: 40Gi

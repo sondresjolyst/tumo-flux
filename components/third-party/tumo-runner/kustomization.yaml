@@ -37,16 +37,3 @@ patches:
       - op: replace
         path: /spec/values/template/spec/containers/0/resources/limits/cpu
         value: "6"
-  - target:
-      kind: HelmRelease
-      name: treeclicker-tumo-runner-cpu8
-    patch: |-
-      - op: replace
-        path: /spec/values/scaleSetLabels/0
-        value: tumo-runner-cpu8
-      - op: replace
-        path: /spec/values/template/spec/containers/0/resources/requests/cpu
-        value: "8"
-      - op: replace
-        path: /spec/values/template/spec/containers/0/resources/limits/cpu
-        value: "8"
