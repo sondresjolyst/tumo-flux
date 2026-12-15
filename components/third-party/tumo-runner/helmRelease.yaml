@@ -1,0 +1,122 @@
+# Shared by every scale set in arc-runners. The kustomization applies it to each repo's HelmRelease.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tumo-runner
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: gha-runner-scale-set
+    namespace: flux-system
+  interval: 5m
+  dependsOn:
+    - name: arc-controller
+      namespace: arc-systems
+  install:
+    remediation:
+      retries: 3
+  # Recreates a scale set or Role that was deleted by hand. The controller only adds
+  # annotations, labels, finalizers and spec.runnerScaleSetName, which the chart does not set.
+  driftDetection:
+    mode: enabled
+  values:
+    # The scale set takes the HelmRelease name, which must be unique in the namespace and at most 45 characters.
+    # Workflows pick it with this label, so every repo uses runs-on: tumo-runner.
+    scaleSetLabels:
+      - tumo-runner
+    # Created by the tumo-platform bootstrap script. The GitHub App is installed on every repo that uses these runners.
+    githubConfigSecret: arc-github-app
+    # Required because the controller watches a single namespace.
+    controllerServiceAccount:
+      namespace: arc-systems
+      name: arc-controller-gha-rs-controller
+    minRunners: 0
+    maxRunners: 1
+    # The listener pod runs in arc-systems. Only this container name is merged into it.
+    listenerTemplate:
+      spec:
+        containers:
+          - name: listener
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                cpu: 50m
+                memory: 128Mi
+    template:
+      spec:
+        automountServiceAccountToken: false
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          fsGroup: 1001
+          seccompProfile:
+            type: RuntimeDefault
+        containers:
+          - name: runner
+            # The tag has no v prefix, the release version has.
+            image: ghcr.io/actions/actions-runner:${ACTIONS_RUNNER_VERSION#v}
+            # The Android Gradle plugin fails when ANDROID_HOME does not exist, so the cache folders are made first.
+            command: ["/bin/sh", "-c"]
+            args:
+              - >-
+                mkdir -p "$GRADLE_USER_HOME" "$npm_config_cache" "$XDG_CACHE_HOME" "$ANDROID_HOME" "$ANDROID_USER_HOME"
+                && exec /home/runner/run.sh
+            # These keep the 5Gi of local disk for the container layer and logs only.
+            # Caches go to _work/_caches on the NFS volume. The runner never cleans that folder.
+            # It only cleans _temp, _actions and the repo folders under _work.
+            env:
+              # ruby/setup-ruby only uses its prebuilt Rubies under this path.
+              - name: RUNNER_TOOL_CACHE
+                value: /opt/hostedtoolcache
+              - name: GRADLE_USER_HOME
+                value: /home/runner/_work/_caches/gradle
+              - name: npm_config_cache
+                value: /home/runner/_work/_caches/npm
+              - name: XDG_CACHE_HOME
+                value: /home/runner/_work/_caches/xdg
+              - name: ANDROID_HOME
+                value: /home/runner/_work/_caches/android-sdk
+              - name: ANDROID_SDK_ROOT
+                value: /home/runner/_work/_caches/android-sdk
+              - name: ANDROID_USER_HOME
+                value: /home/runner/_work/_caches/android-user
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: "8"
+                memory: 16Gi
+                ephemeral-storage: 5Gi
+              limits:
+                cpu: "8"
+                memory: 16Gi
+                ephemeral-storage: 5Gi
+            volumeMounts:
+              - name: work
+                mountPath: /home/runner/_work
+              # The underscore names keep clear of the repo folders the runner makes under _work.
+              - name: work
+                mountPath: /opt/hostedtoolcache
+                subPath: _caches/hostedtoolcache
+              - name: work
+                mountPath: /tmp
+                subPath: _tmp
+        volumes:
+          # An NFS volume created with the pod and deleted with it.
+          # The size is a first guess. It will be set from the disk use measured in the trial.
+          - name: work
+            ephemeral:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: nfs-ephemeral
+                  accessModes:
+                    - ReadWriteOnce
+                  resources:
+                    requests:
+                      storage: 40Gi

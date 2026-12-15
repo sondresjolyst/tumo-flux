@@ -1,0 +1,39 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ociRepo.yaml
+- helmRelease-treeclicker.yaml
+- helmRelease-treeclicker-trial.yaml
+patches:
+  # Every scale set in arc-runners gets the shared values. Each repo only adds its own HelmRelease.
+  - path: helmRelease.yaml
+    target:
+      kind: HelmRelease
+      namespace: arc-runners
+  # Temporary trial sets for treeclicker. Remove them, with helmRelease-treeclicker-trial.yaml, after the trial.
+  - target:
+      kind: HelmRelease
+      name: treeclicker-tumo-runner-cpu4
+    patch: |-
+      - op: replace
+        path: /spec/values/scaleSetLabels/0
+        value: tumo-runner-cpu4
+      - op: replace
+        path: /spec/values/template/spec/containers/0/resources/requests/cpu
+        value: "4"
+      - op: replace
+        path: /spec/values/template/spec/containers/0/resources/limits/cpu
+        value: "4"
+  - target:
+      kind: HelmRelease
+      name: treeclicker-tumo-runner-cpu6
+    patch: |-
+      - op: replace
+        path: /spec/values/scaleSetLabels/0
+        value: tumo-runner-cpu6
+      - op: replace
+        path: /spec/values/template/spec/containers/0/resources/requests/cpu
+        value: "6"
+      - op: replace
+        path: /spec/values/template/spec/containers/0/resources/limits/cpu
+        value: "6"
