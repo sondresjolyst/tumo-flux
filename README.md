@@ -42,6 +42,8 @@ Actions Runner Controller (ARC) runs self-hosted runners for the sondresjolyst r
 
 ### Adding a repo
 
+Add scale sets for private repos only. GitHub advises against self-hosted runners on public repos, because a pull request from a fork could run code on them.
+
 1. Install the GitHub App on the repo.
 2. Add a HelmRelease in `components/third-party/tumo-runner`, named `<repo>-tumo-runner`, with only `githubConfigUrl` in its values. Copy `helmRelease-treeclicker.yaml`.
 3. List the file under `resources` in `components/third-party/tumo-runner/kustomization.yaml`. The shared values come from `helmRelease.yaml` there.
