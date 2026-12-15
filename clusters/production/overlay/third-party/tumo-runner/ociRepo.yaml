@@ -1,0 +1,9 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: gha-runner-scale-set
+  namespace: flux-system
+spec:
+  ref:
+    # Same variable as the controller chart, because the controller removes scale sets from another chart version.
+    tag: ${ARC_VERSION} # Set in postBuild production

@@ -1,0 +1,76 @@
+# Shared by every scale set in arc-runners. The kustomization applies it to each repo's HelmRelease.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tumo-runner
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: gha-runner-scale-set
+    namespace: flux-system
+  interval: 5m
+  dependsOn:
+    - name: arc-controller
+      namespace: arc-systems
+  install:
+    remediation:
+      retries: 3
+  values:
+    # The scale set takes the HelmRelease name, which must be unique in the namespace and at most 45 characters.
+    # Workflows pick it with this label, so every repo uses runs-on: tumo-runner.
+    scaleSetLabels:
+      - tumo-runner
+    # Created by the tumo-platform bootstrap script. The GitHub App is installed on every repo that uses these runners.
+    githubConfigSecret: arc-github-app
+    # Required because the controller watches a single namespace.
+    controllerServiceAccount:
+      namespace: arc-systems
+      name: arc-controller-gha-rs-controller
+    minRunners: 0
+    maxRunners: 1
+    template:
+      spec:
+        automountServiceAccountToken: false
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          fsGroup: 1001
+          seccompProfile:
+            type: RuntimeDefault
+        containers:
+          - name: runner
+            # The tag has no v prefix, the release version has.
+            image: ghcr.io/actions/actions-runner:${ACTIONS_RUNNER_VERSION#v}
+            command: ["/home/runner/run.sh"]
+            env:
+              # ruby/setup-ruby only uses its prebuilt Rubies under this path.
+              - name: RUNNER_TOOL_CACHE
+                value: /opt/hostedtoolcache
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+            # The Android SDK and NDK download at job time into the home folder, next to the Gradle cache.
+            resources:
+              requests:
+                cpu: "8"
+                memory: 16Gi
+                ephemeral-storage: 60Gi
+              limits:
+                cpu: "8"
+                memory: 16Gi
+                ephemeral-storage: 60Gi
+            volumeMounts:
+              - name: work
+                mountPath: /home/runner/_work
+              - name: tool-cache
+                mountPath: /opt/hostedtoolcache
+        volumes:
+          - name: work
+            emptyDir:
+              sizeLimit: 30Gi
+          - name: tool-cache
+            emptyDir:
+              sizeLimit: 5Gi
