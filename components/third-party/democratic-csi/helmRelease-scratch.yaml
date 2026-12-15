@@ -1,0 +1,22 @@
+# A second driver for scratch volumes. Its datasets have ZFS sync turned off.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: democratic-csi-scratch
+  namespace: democratic-csi
+spec:
+  releaseName: democratic-csi-scratch
+  chartRef:
+    kind: OCIRepository
+    name: democratic-csi
+    namespace: flux-system
+  values:
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "512Mi"
+  interval: 15m
+  timeout: 5m
+  install:
+    remediation:
+      retries: 3

@@ -46,9 +46,13 @@ repos.
   `arc-runners`.
 - Runner pods run as a non-root user without a service account token. They
   reach only DNS and the public internet.
-- Each runner pod gets an NFS volume from the `nfs-ephemeral` StorageClass at
+- Each runner pod gets an NFS volume from the `nfs-scratch` StorageClass at
   `/home/runner/_work`. It is deleted with the pod. Local disk only holds the
   container layer and logs.
+- `nfs-scratch` comes from a second democratic-csi release,
+  `democratic-csi-scratch`. Its datasets have ZFS sync turned off, which makes
+  small writes fast. Use it only for data that can be lost. Its config secret
+  `api-key-secret-scratch` is created by the tumo-platform bootstrap script.
 - The runner puts `/tmp`, the tool cache and the Gradle, npm, XDG and Android
   SDK caches on that volume, through mounts and environment variables.
   Workflows need no settings for it.

@@ -33,24 +33,6 @@ spec:
           node-stage-secret:
           node-publish-secret:
           controller-expand-secret:
-      # For per-pod scratch volumes that are deleted with the pod.
-      - name: nfs-ephemeral
-        defaultClass: false
-        reclaimPolicy: Delete
-        volumeBindingMode: Immediate
-        allowVolumeExpansion: true
-        parameters:
-          fsType: nfs
-          detachedVolumesFromSnapshots: "false"
-        mountOptions:
-          - noatime
-          - nfsvers=3
-        secrets:
-          provisioner-secret:
-          controller-publish-secret:
-          node-stage-secret:
-          node-publish-secret:
-          controller-expand-secret:
     volumeSnapshotClasses: []
     driver:
       existingConfigSecret: api-key-secret
