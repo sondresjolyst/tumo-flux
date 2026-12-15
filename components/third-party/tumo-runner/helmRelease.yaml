@@ -12,6 +12,9 @@ spec:
   dependsOn:
     - name: arc-controller
       namespace: arc-systems
+    # Provides the nfs-scratch class for the work volume.
+    - name: democratic-csi-scratch
+      namespace: democratic-csi
   install:
     remediation:
       retries: 3
@@ -114,7 +117,7 @@ spec:
             ephemeral:
               volumeClaimTemplate:
                 spec:
-                  storageClassName: nfs-ephemeral
+                  storageClassName: nfs-scratch
                   accessModes:
                     - ReadWriteOnce
                   resources:

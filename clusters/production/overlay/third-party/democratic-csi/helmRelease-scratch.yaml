@@ -1,0 +1,40 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: democratic-csi-scratch
+  namespace: democratic-csi
+spec:
+  values:
+    controller:
+      driver:
+        enabled: true
+        image:
+          registry: docker.io/democraticcsi/democratic-csi
+          tag: ${DEMOCRATIC_CSI_DRIVER_IMAGE_TAG} # Set in postBuild production
+    csiDriver:
+      name: "nfs-scratch"
+    storageClasses:
+      # For per-pod scratch volumes that are deleted with the pod.
+      - name: nfs-scratch
+        defaultClass: false
+        reclaimPolicy: Delete
+        volumeBindingMode: Immediate
+        allowVolumeExpansion: true
+        parameters:
+          fsType: nfs
+          detachedVolumesFromSnapshots: "false"
+        mountOptions:
+          - noatime
+          - nfsvers=3
+        secrets:
+          provisioner-secret:
+          controller-publish-secret:
+          node-stage-secret:
+          node-publish-secret:
+          controller-expand-secret:
+    volumeSnapshotClasses: []
+    driver:
+      # Created by the tumo-platform bootstrap script. It puts datasets under their own parent with sync disabled.
+      existingConfigSecret: api-key-secret-scratch
+      config:
+        driver: freenas-api-nfs
