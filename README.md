@@ -52,7 +52,8 @@ repos.
 - `nfs-scratch` comes from a second democratic-csi release,
   `democratic-csi-scratch`. Its datasets have ZFS sync turned off, which makes
   small writes fast. Use it only for data that can be lost. Its config secret
-  `api-key-secret-scratch` is created by the tumo-platform bootstrap script.
+  `api-key-secret-scratch` comes from `scripts/democratic-csi/bootstrap.sh` in
+  tumo-platform. It must exist before `democratic-csi-scratch` installs.
 - The runner puts `/tmp`, the tool cache and the Gradle, npm, XDG and Android
   SDK caches on that volume, through mounts and environment variables.
   Workflows need no settings for it.
