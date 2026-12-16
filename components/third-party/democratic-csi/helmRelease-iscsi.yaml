@@ -1,0 +1,22 @@
+# A third driver for scratch block volumes over iSCSI. Each volume is a zvol formatted ext4 on the node.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: democratic-csi-iscsi
+  namespace: democratic-csi
+spec:
+  releaseName: democratic-csi-iscsi
+  chartRef:
+    kind: OCIRepository
+    name: democratic-csi
+    namespace: flux-system
+  values:
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "512Mi"
+  interval: 15m
+  timeout: 5m
+  install:
+    remediation:
+      retries: 3

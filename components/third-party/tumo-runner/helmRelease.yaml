@@ -12,8 +12,8 @@ spec:
   dependsOn:
     - name: arc-controller
       namespace: arc-systems
-    # Provides the nfs-scratch class for the work volume.
-    - name: democratic-csi-scratch
+    # Provides the iscsi-scratch class for the work volume.
+    - name: democratic-csi-iscsi
       namespace: democratic-csi
   install:
     remediation:
@@ -68,7 +68,7 @@ spec:
                 mkdir -p "$GRADLE_USER_HOME" "$npm_config_cache" "$XDG_CACHE_HOME" "$ANDROID_HOME" "$ANDROID_USER_HOME"
                 && exec /home/runner/run.sh
             # These keep the 5Gi of local disk for the container layer and logs only.
-            # Caches go to _work/_caches on the NFS volume. The runner never cleans that folder.
+            # Caches go to _work/_caches on the work volume. The runner never cleans that folder.
             # It only cleans _temp, _actions and the repo folders under _work.
             env:
               # ruby/setup-ruby only uses its prebuilt Rubies under this path.
@@ -111,13 +111,13 @@ spec:
                 mountPath: /tmp
                 subPath: _tmp
         volumes:
-          # An NFS volume created with the pod and deleted with it.
+          # An iSCSI block volume with ext4, created with the pod and deleted with it.
           # The size is a first guess. It will be set from the disk use measured in the trial.
           - name: work
             ephemeral:
               volumeClaimTemplate:
                 spec:
-                  storageClassName: nfs-scratch
+                  storageClassName: iscsi-scratch
                   accessModes:
                     - ReadWriteOnce
                   resources:
