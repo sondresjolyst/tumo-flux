@@ -23,6 +23,26 @@ function artifacthub_version() {
         jq -er '.version // empty'
 }
 
+# Newest plain x.y.z version on ArtifactHub with the same major as $2 and a
+# minor at most $3 above it. For charts that only support short upgrade steps.
+function artifacthub_version_capped() {
+    local repo="$1"
+    local base="$2"
+    local step="$3"
+    curl "https://artifacthub.io/api/v1/packages/helm/${repo}" \
+        --request "GET" \
+        --header "accept: application/json" \
+        --silent |
+        jq -er --arg base "${base}" --argjson step "${step}" '
+            def parse: ltrimstr("v") | split(".") | map(tonumber);
+            ($base | parse) as $b
+            | [.available_versions[].version
+                | select(test("^v?[0-9]+\\.[0-9]+\\.[0-9]+$"))
+                | {v: ., p: parse}
+                | select(.p[0] == $b[0] and .p[1] <= $b[1] + $step)]
+            | if length == 0 then empty else (max_by(.p) | .v) end'
+}
+
 function github_version() {
     local repo="$1"
     local auth=()
@@ -69,6 +89,17 @@ function get_version() {
                 # version instead of the release tag.
                 if [[ "${url}" == *github.com* ]]; then
                     newest=$(github_version "${repo}") || {
+                        echo "Version for $package_name not found. $current"
+                        continue
+                    }
+                elif [[ "${entry}" =~ max-minor-step=([0-9]+) ]]; then
+                    # Step from the version on main, not from the PR branch,
+                    # so an unmerged bump is never stepped past.
+                    local step="${BASH_REMATCH[1]}"
+                    local key=$(echo ${entry} | awk '{print $2}')
+                    local base=$(git show "origin/main:${file#"${GITHUB_WORKSPACE}"/}" |
+                        awk -v k="${key}" '$1 == k {print $2; exit}')
+                    newest=$(artifacthub_version_capped "${repo}" "${base:-${current}}" "${step}") || {
                         echo "Version for $package_name not found. $current"
                         continue
                     }

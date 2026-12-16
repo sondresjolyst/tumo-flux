@@ -20,7 +20,9 @@ Each layer substitutes `${VARIABLE}` from the `cluster-versions` and
 
 1. Add a line to `data` in `clusters/production/versions.yaml` in the form
    `MY_CHART_VERSION: 1.2.3 # https://artifacthub.io/packages/helm/<repo>/<chart>`.
-   The URL comment lets the update workflow find and bump the version.
+   The URL comment lets the update workflow find and bump the version. For an
+   ArtifactHub chart, add `max-minor-step=N` after the URL to limit each bump
+   to N minor versions.
 2. Use `${MY_CHART_VERSION}` in a manifest that one of the layers applies.
 
 Both changes can merge in one PR. The layers read the ConfigMap on every
@@ -50,18 +52,18 @@ the `Installation` if the release is uninstalled.
 
 ### Upgrading Calico
 
-`CALICO_VERSION` has no URL comment, so the update workflow does not bump it.
-Calico supports an upgrade of at most two minor versions at a time, and the
-workflow always picks the newest version.
+The update workflow bumps `CALICO_VERSION` like any other chart. Calico
+supports an upgrade of at most two minor versions at a time, so its line in
+`versions.yaml` ends with `max-minor-step=2`. With that marker the workflow
+picks the newest version at most two minor versions above the one on main.
+An unmerged bump is never stepped past, so a cluster far behind catches up
+one PR at a time.
 
-1. Read the upgrade notes for each version on the way.
-2. Set `CALICO_VERSION` to at most two minor versions above the running one.
-3. After the merge, wait until `kubectl get tigerastatus` shows every
-   component Available before the next step.
+After a Calico bump is merged, check that `kubectl get tigerastatus` shows
+every component Available.
 
-From v3.32 the chart no longer holds the Calico CRDs. They come from the
-`crd.projectcalico.org.v1` chart in the same repository. Add a HelmRelease for
-that chart before you move to v3.32, and give it the same version.
+Up to v3.31 the chart holds the Calico CRDs and Flux replaces them on upgrade.
+From v3.32 the chart has no CRDs and the operator applies them itself.
 
 ## GitHub Actions runners
 
