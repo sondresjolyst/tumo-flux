@@ -11,6 +11,12 @@ spec:
         image:
           registry: docker.io/democraticcsi/democratic-csi
           tag: ${DEMOCRATIC_CSI_DRIVER_IMAGE_TAG} # Set in postBuild production
+    # The node plugin runs the same driver build as the controller.
+    node:
+      driver:
+        image:
+          registry: docker.io/democraticcsi/democratic-csi
+          tag: ${DEMOCRATIC_CSI_DRIVER_IMAGE_TAG} # Set in postBuild production
     csiDriver:
       name: "nfs-scratch"
     storageClasses:
