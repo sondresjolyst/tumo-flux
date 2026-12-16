@@ -30,8 +30,7 @@ spec:
         # Scratch volumes are never resized.
         allowVolumeExpansion: false
         parameters:
-          fsType: ext4
-          # Lets the kubelet apply the pod fsGroup to the volume.
+          # The only fstype key. The provisioner rejects fsType next to it. It also lets the kubelet apply the pod fsGroup.
           csi.storage.k8s.io/fstype: ext4
           detachedVolumesFromSnapshots: "false"
         mountOptions:
