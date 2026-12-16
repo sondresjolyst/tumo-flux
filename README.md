@@ -39,8 +39,12 @@ repos.
   must match.
 - Helm does not upgrade CRDs, so the controller HelmRelease has Flux replace
   them.
-- `ACTIONS_RUNNER_VERSION` sets the runner image tag. GitHub rejects runners
-  that are too old, so the update workflow bumps it.
+- Runner pods use `ghcr.io/sondresjolyst/tumo-runner`. It is the stock
+  actions-runner image plus a C toolchain, build-essential and pkg-config. It
+  is built from `sondresjolyst/tumo-runner-image` and holds nothing
+  app-specific. Its tag follows the runner version. GitHub rejects runners that
+  are too old, so Renovate bumps the tag and digest in the shared runner
+  values.
 - One GitHub App is installed on every repo that uses the runners. The
   tumo-platform bootstrap script creates its secret `arc-github-app` in
   `arc-runners`.

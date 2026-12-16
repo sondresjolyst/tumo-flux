@@ -13,6 +13,17 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?\\s+[A-Z0-9_]+: (?<currentValue>\\S+)"
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Container images pinned by tag and digest in HelmRelease values",
+      "managerFilePatterns": [
+        "/^components/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "image: (?<depName>[a-z0-9.-]+/[a-z0-9./_-]+):(?<currentValue>[A-Za-z0-9._-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
     }
   ]
 }
