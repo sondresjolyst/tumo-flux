@@ -3,6 +3,12 @@ kind: HelmRelease
 metadata:
   name: calico
   namespace: tigera-operator
+  labels:
+    # A Helm uninstall or rollback of a CNI takes the pod network down. Skip the
+    # layer's retry and rollback defaults.
+    tumo-flux/remediation-defaults: "false"
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   releaseName: calico
   chart:
@@ -17,8 +23,27 @@ spec:
   timeout: 10m
   install:
     crds: Create
+    remediation:
+      retries: 0
+      remediateLastFailure: false
   upgrade:
     crds: CreateReplace
+    remediation:
+      retries: 0
+      remediateLastFailure: false
+  # Keep the Installation if the release is ever uninstalled, so the operator
+  # does not remove Calico from the nodes.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Installation
+              name: default
+            patch: |-
+              - op: add
+                path: /metadata/annotations
+                value:
+                  helm.sh/resource-policy: keep
   # The pod network as it runs today. The operator keeps these when it takes over
   # the calico.yaml install in kube-system. Keep in step with
   # scripts/calico/bootstrap.sh in tumo-platform.

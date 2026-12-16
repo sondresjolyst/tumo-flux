@@ -44,6 +44,10 @@ When the operator starts, it moves that install to `calico-system` node by
 node. The operator can only take over a manifest install of the same Calico
 version, so the first operator version was the running one, 3.26.1.
 
+A Helm uninstall or rollback would take the pod network down. So the
+HelmRelease has no retries or rollback, Flux never prunes it, and Helm keeps
+the `Installation` if the release is uninstalled.
+
 ### Upgrading Calico
 
 `CALICO_VERSION` has no URL comment, so the update workflow does not bump it.
@@ -54,6 +58,10 @@ workflow always picks the newest version.
 2. Set `CALICO_VERSION` to at most two minor versions above the running one.
 3. After the merge, wait until `kubectl get tigerastatus` shows every
    component Available before the next step.
+
+From v3.32 the chart no longer holds the Calico CRDs. They come from the
+`crd.projectcalico.org.v1` chart in the same repository. Add a HelmRelease for
+that chart before you move to v3.32, and give it the same version.
 
 ## GitHub Actions runners
 

@@ -21,10 +21,12 @@ spec:
       kind: Kustomization
       name: cert-manager
       namespace: flux-system
-  # Remediation defaults for every HelmRelease in this layer.
+  # Remediation defaults for every HelmRelease in this layer, except those
+  # labelled tumo-flux/remediation-defaults: "false".
   patches:
     - target:
         kind: HelmRelease
+        labelSelector: tumo-flux/remediation-defaults!=false
       patch: |-
         apiVersion: helm.toolkit.fluxcd.io/v2
         kind: HelmRelease
