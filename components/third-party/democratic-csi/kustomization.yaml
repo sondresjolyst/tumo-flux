@@ -5,3 +5,4 @@ resources:
 - ociRepo.yaml
 - helmRelease.yaml
 - helmRelease-scratch.yaml
+- helmRelease-iscsi.yaml

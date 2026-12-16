@@ -46,16 +46,23 @@ repos.
   `arc-runners`.
 - Runner pods run as a non-root user without a service account token. They
   reach only DNS and the public internet.
-- Each runner pod gets an NFS volume from the `nfs-scratch` StorageClass at
-  `/home/runner/_work`. It is deleted with the pod. Local disk only holds the
-  container layer and logs.
+- Each runner pod gets an iSCSI block volume from the `iscsi-scratch`
+  StorageClass at `/home/runner/_work`. The node formats it ext4. It is
+  created when the job's pod is scheduled and deleted with the pod. Local disk
+  only holds the container layer and logs.
+- `iscsi-scratch` comes from a third democratic-csi release,
+  `democratic-csi-iscsi`, with the `freenas-api-iscsi` driver. Use it only for
+  data that can be lost. Its config secret `api-key-secret-iscsi` comes from a
+  tumo-platform bootstrap script. It must exist before `democratic-csi-iscsi`
+  installs. The nodes need the iSCSI initiator, which Ubuntu ships.
 - `nfs-scratch` comes from a second democratic-csi release,
   `democratic-csi-scratch`. Its datasets have ZFS sync turned off, which makes
   small writes fast. Use it only for data that can be lost. Its config secret
   `api-key-secret-scratch` comes from `scripts/democratic-csi/bootstrap.sh` in
-  tumo-platform. It must exist before `democratic-csi-scratch` installs.
+  tumo-platform. It must exist before `democratic-csi-scratch` installs. The
+  runners no longer use it.
 - The runner puts `/tmp`, the tool cache and the Gradle, npm, XDG and Android
-  SDK caches on that volume, through mounts and environment variables.
+  SDK caches on the work volume, through mounts and environment variables.
   Workflows need no settings for it.
 - If the NAS or democratic-csi is down, runner pods stay Pending and jobs wait
   until GitHub times them out.
