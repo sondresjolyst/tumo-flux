@@ -28,6 +28,33 @@ reconcile, so no manual patch is needed. Leave the value unquoted, because
 the update workflow rewrites it as plain text. CI fails if YAML would read it
 as a number, such as `1.2`.
 
+## Calico
+
+Calico is the pod network. The `calico` HelmRelease in `tigera-operator`
+installs the Tigera operator chart, and the operator runs Calico in
+`calico-system`. The pool is `192.169.0.0/16` with IPIP, the same as the
+kubeadm `podSubnet`.
+
+Flux needs a pod network to run, so a new cluster gets Calico from
+`scripts/calico/bootstrap.sh` in tumo-platform before `flux bootstrap`. Flux
+then takes over that Helm release.
+
+The cluster first ran Calico from the `calico.yaml` manifest in `kube-system`.
+When the operator starts, it moves that install to `calico-system` node by
+node. The operator can only take over a manifest install of the same Calico
+version, so the first operator version was the running one, 3.26.1.
+
+### Upgrading Calico
+
+`CALICO_VERSION` has no URL comment, so the update workflow does not bump it.
+Calico supports an upgrade of at most two minor versions at a time, and the
+workflow always picks the newest version.
+
+1. Read the upgrade notes for each version on the way.
+2. Set `CALICO_VERSION` to at most two minor versions above the running one.
+3. After the merge, wait until `kubectl get tigerastatus` shows every
+   component Available before the next step.
+
 ## GitHub Actions runners
 
 Actions Runner Controller (ARC) runs self-hosted runners for the sondresjolyst

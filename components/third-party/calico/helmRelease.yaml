@@ -1,0 +1,40 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: calico
+  namespace: tigera-operator
+spec:
+  releaseName: calico
+  chart:
+    spec:
+      chart: tigera-operator
+      version: xx # Set by flux patch
+      sourceRef:
+        kind: HelmRepository
+        name: projectcalico
+        namespace: flux-system
+  interval: 15m
+  timeout: 10m
+  install:
+    crds: Create
+  upgrade:
+    crds: CreateReplace
+  # The pod network as it runs today. The operator keeps these when it takes over
+  # the calico.yaml install in kube-system. Keep in step with
+  # scripts/calico/bootstrap.sh in tumo-platform.
+  values:
+    installation:
+      enabled: true
+      kubernetesProvider: ""
+      cni:
+        type: Calico
+      calicoNetwork:
+        bgp: Enabled
+        ipPools:
+          - cidr: 192.169.0.0/16
+            blockSize: 26
+            encapsulation: IPIP
+            natOutgoing: Enabled
+            nodeSelector: all()
+    apiServer:
+      enabled: false
