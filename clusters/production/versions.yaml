@@ -15,7 +15,7 @@ data:
   DESCHEDULER_VERSION: 0.37.0 # https://artifacthub.io/packages/helm/descheduler/descheduler
   EMQX_VERSION: 5.8.9 # https://artifacthub.io/packages/helm/emqx-operator/emqx
   GARGE_API_VERSION: 0.1.82 # https://artifacthub.io/packages/helm/garge/garge-api
-  GARGE_APP_VERSION: 0.1.72 # https://artifacthub.io/packages/helm/garge/garge-app
+  GARGE_APP_VERSION: 0.1.73 # https://artifacthub.io/packages/helm/garge/garge-app
   GARGE_OPERATOR_VERSION: 0.1.48 # https://artifacthub.io/packages/helm/garge/garge-operator
   NSTUNING_API_VERSION: 0.1.37 # https://artifacthub.io/packages/helm/tumogroup/nstuning-api
   NSTUNING_APP_VERSION: 0.1.38 # https://artifacthub.io/packages/helm/tumogroup/nstuning-app
@@ -38,8 +38,8 @@ data:
   METRICS_VERSION: 3.14.0 # https://artifacthub.io/packages/helm/metrics-server/metrics-server
   MINECRAFT_VERSION: 5.4.1 # https://artifacthub.io/packages/helm/minecraft-server-charts/minecraft
   LOKI_VERSION: 22.2.0 # https://artifacthub.io/packages/helm/grafana-community/loki
-  PROMETHEUS_VERSION: 96.4.0 # https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack
+  PROMETHEUS_VERSION: 96.5.0 # https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack
   ALLOY_VERSION: 1.17.0 # https://artifacthub.io/packages/helm/grafana/alloy
   TRAEFIK_VERSION: 43.3.0 # https://artifacthub.io/packages/helm/traefik/traefik
   CROWDSEC_VERSION: 0.24.3 # https://artifacthub.io/packages/helm/crowdsec/crowdsec
-  CROWDSEC_BOUNCER_PLUGIN_VERSION: v1.8.4 # https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/releases
+  CROWDSEC_BOUNCER_PLUGIN_VERSION: v1.8.5 # https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/releases
