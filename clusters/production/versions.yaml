@@ -9,7 +9,7 @@ data:
   TUMO_ENVIRONMENT: prod # prod
   ARC_VERSION: 0.15.1 # https://artifacthub.io/packages/helm/runner-scale-set-controller/gha-runner-scale-set-controller
   BOBBY_API_VERSION: 1.0.1 # https://artifacthub.io/packages/helm/tumogroup/bobby-api
-  CERT_MANAGER_VERSION: 1.21.3 # https://artifacthub.io/packages/helm/cert-manager/cert-manager
+  CERT_MANAGER_VERSION: 1.22.0 # https://artifacthub.io/packages/helm/cert-manager/cert-manager
   DEMOCRATIC_CSI_VERSION: 0.15.1 # https://artifacthub.io/packages/helm/democratic-csi/democratic-csi
   DEMOCRATIC_CSI_DRIVER_IMAGE_TAG: v1.9.5 # https://github.com/democratic-csi/democratic-csi/releases
   DESCHEDULER_VERSION: 0.37.0 # https://artifacthub.io/packages/helm/descheduler/descheduler
@@ -28,7 +28,7 @@ data:
   TUMOGROUP_MONITOR_VERSION: 0.1.6 # https://artifacthub.io/packages/helm/tumogroup/tumogroup-monitor
   BLOBBY_VOLLEY_TOURNAMENT_VERSION: 0.1.11 # https://artifacthub.io/packages/helm/tumogroup/blobby-volley-tournament
   BLOBBY_SERVER_VERSION: 0.2.3 # https://artifacthub.io/packages/helm/tumogroup/blobby-server
-  GRAFANA_VERSION: 15.2.0 # https://artifacthub.io/packages/helm/grafana-community/grafana
+  GRAFANA_VERSION: 15.4.0 # https://artifacthub.io/packages/helm/grafana-community/grafana
   HOME_ASSISTANT_VERSION_ET: 2.15.2 # https://artifacthub.io/packages/helm/alekc/home-assistant
   HOME_ASSISTANT_VERSION: 2.15.2 # https://artifacthub.io/packages/helm/alekc/home-assistant
   REFLECTOR_VERSION: 10.0.81 # https://artifacthub.io/packages/helm/emberstack/reflector
@@ -37,9 +37,9 @@ data:
   METALLB_VERSION: 0.16.2 # https://artifacthub.io/packages/helm/metallb/metallb
   METRICS_VERSION: 3.14.0 # https://artifacthub.io/packages/helm/metrics-server/metrics-server
   MINECRAFT_VERSION: 5.4.1 # https://artifacthub.io/packages/helm/minecraft-server-charts/minecraft
-  LOKI_VERSION: 22.2.0 # https://artifacthub.io/packages/helm/grafana-community/loki
-  PROMETHEUS_VERSION: 96.5.0 # https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack
+  LOKI_VERSION: 22.4.0 # https://artifacthub.io/packages/helm/grafana-community/loki
+  PROMETHEUS_VERSION: 96.7.0 # https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack
   ALLOY_VERSION: 1.17.0 # https://artifacthub.io/packages/helm/grafana/alloy
-  TRAEFIK_VERSION: 43.3.0 # https://artifacthub.io/packages/helm/traefik/traefik
+  TRAEFIK_VERSION: 43.3.1 # https://artifacthub.io/packages/helm/traefik/traefik
   CROWDSEC_VERSION: 0.24.3 # https://artifacthub.io/packages/helm/crowdsec/crowdsec
   CROWDSEC_BOUNCER_PLUGIN_VERSION: v1.8.5 # https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/releases
