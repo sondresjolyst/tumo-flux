@@ -1,0 +1,9 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: calico
+  namespace: tigera-operator
+spec:
+  chart:
+    spec:
+      version: ${CALICO_VERSION} # Set in postBuild production

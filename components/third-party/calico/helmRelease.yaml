@@ -1,0 +1,53 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: calico
+  namespace: tigera-operator
+  labels:
+    # Skip the layer's retry and rollback defaults.
+    tumo-flux/remediation-defaults: "false"
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  releaseName: calico
+  chart:
+    spec:
+      chart: tigera-operator
+      version: xx # Set by flux patch
+      sourceRef:
+        kind: HelmRepository
+        name: projectcalico
+        namespace: flux-system
+  interval: 15m
+  timeout: 10m
+  upgrade:
+    crds: CreateReplace
+  # Keep Calico running if the release is uninstalled.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Installation
+              name: default
+            patch: |-
+              - op: add
+                path: /metadata/annotations
+                value:
+                  helm.sh/resource-policy: keep
+  # Keep in step with scripts/calico/bootstrap.sh in tumo-platform.
+  values:
+    installation:
+      enabled: true
+      kubernetesProvider: ""
+      cni:
+        type: Calico
+      calicoNetwork:
+        bgp: Enabled
+        ipPools:
+          - cidr: 192.169.0.0/16
+            blockSize: 26
+            encapsulation: IPIP
+            natOutgoing: Enabled
+            nodeSelector: all()
+    apiServer:
+      enabled: false

@@ -21,6 +21,8 @@ Each layer substitutes `${VARIABLE}` from the `cluster-versions` and
 1. Add a line to `data` in `clusters/production/versions.yaml` in the form
    `MY_CHART_VERSION: 1.2.3 # https://artifacthub.io/packages/helm/<repo>/<chart>`.
    The URL comment lets the update workflow find and bump the version.
+   Add `max-minor-step=N` after an ArtifactHub URL to bump at most N minor
+   versions at a time.
 2. Use `${MY_CHART_VERSION}` in a manifest that one of the layers applies.
 
 Both changes can merge in one PR. The layers read the ConfigMap on every

@@ -106,6 +106,9 @@ spec:
       namespace: sjolystinnovation-prod
     - kind: HelmRelease
       name: "*"
+      namespace: tigera-operator
+    - kind: HelmRelease
+      name: "*"
       namespace: traefik
     - kind: HelmRelease
       name: "*"

@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - ../../../../components/third-party/arc-controller
   - ../../../../components/third-party/arc-runners
+  - ../../../../components/third-party/calico
   - ../../../../components/third-party/cert-manager
   - ../../../../components/third-party/crowdsec
   - ../../../../components/third-party/democratic-csi
@@ -18,6 +19,7 @@ resources:
   - ../../../../components/third-party/traefik
 patches:
   - path: ../../overlay/third-party/arc-controller/ociRepo.yaml
+  - path: ../../overlay/third-party/calico/helmRelease.yaml
   - path: ../../overlay/third-party/cert-manager/patches.yaml
   - path: ../../overlay/third-party/crowdsec/ociRepo.yaml
   - path: ../../overlay/third-party/democratic-csi/helmRelease.yaml
