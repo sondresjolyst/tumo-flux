@@ -94,11 +94,11 @@ spec:
                   - ALL
             resources:
               requests:
-                cpu: "8"
+                cpu: "6"
                 memory: 16Gi
                 ephemeral-storage: 5Gi
               limits:
-                cpu: "8"
+                cpu: "6"
                 memory: 16Gi
                 ephemeral-storage: 5Gi
             volumeMounts:
@@ -113,7 +113,6 @@ spec:
                 subPath: _tmp
         volumes:
           # An iSCSI block volume with ext4, created with the pod and deleted with it.
-          # The size is a first guess. It will be set from the disk use measured in the trial.
           - name: work
             ephemeral:
               volumeClaimTemplate:
@@ -123,4 +122,4 @@ spec:
                     - ReadWriteOnce
                   resources:
                     requests:
-                      storage: 40Gi
+                      storage: 30Gi
