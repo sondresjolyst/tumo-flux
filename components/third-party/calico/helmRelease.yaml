@@ -51,3 +51,8 @@ spec:
             nodeSelector: all()
     apiServer:
       enabled: false
+    # Flow logs and the Whisker UI are tech preview, keep them off.
+    goldmane:
+      enabled: false
+    whisker:
+      enabled: false
