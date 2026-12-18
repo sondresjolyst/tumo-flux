@@ -20,16 +20,8 @@ spec:
         namespace: flux-system
   interval: 15m
   timeout: 10m
-  install:
-    crds: Create
-    remediation:
-      retries: 0
-      remediateLastFailure: false
   upgrade:
     crds: CreateReplace
-    remediation:
-      retries: 0
-      remediateLastFailure: false
   # Keep Calico running if the release is uninstalled.
   postRenderers:
     - kustomize:

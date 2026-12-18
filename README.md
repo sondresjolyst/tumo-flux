@@ -20,9 +20,7 @@ Each layer substitutes `${VARIABLE}` from the `cluster-versions` and
 
 1. Add a line to `data` in `clusters/production/versions.yaml` in the form
    `MY_CHART_VERSION: 1.2.3 # https://artifacthub.io/packages/helm/<repo>/<chart>`.
-   The URL comment lets the update workflow find and bump the version. For an
-   ArtifactHub chart, `max-minor-step=N` after the URL limits each bump to N
-   minor versions above the version on main.
+   The URL comment lets the update workflow find and bump the version.
 2. Use `${MY_CHART_VERSION}` in a manifest that one of the layers applies.
 
 Both changes can merge in one PR. The layers read the ConfigMap on every
@@ -32,16 +30,11 @@ as a number, such as `1.2`.
 
 ## Calico
 
-Calico is the pod network. The `calico` HelmRelease installs the Tigera
-operator, which runs Calico in `calico-system`. A new cluster gets Calico from
-`scripts/calico/bootstrap.sh` in tumo-platform before `flux bootstrap`.
-
-Do not add retries, rollback or pruning to this HelmRelease. A Helm uninstall
-takes the pod network down.
-
-`CALICO_VERSION` has `max-minor-step=2`, because Calico upgrades at most two
-minor versions at a time. After each Calico bump, check that
-`kubectl get tigerastatus` shows every component Available.
+The `calico` HelmRelease installs the Tigera operator, which runs the pod
+network. It has no retries, rollback or pruning, because a Helm uninstall takes
+the pod network down. Bump `CALICO_VERSION` by hand, at most two minor versions
+at a time, and check that `kubectl get tigerastatus` shows every component
+Available.
 
 ## GitHub Actions runners
 
