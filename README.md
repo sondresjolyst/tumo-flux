@@ -61,6 +61,13 @@ repos.
   data that can be lost. Its config secret `api-key-secret-iscsi` comes from a
   tumo-platform bootstrap script. It must exist before `democratic-csi-iscsi`
   installs. The nodes need the iSCSI initiator, which Ubuntu ships.
+- `iscsi` comes from a fourth democratic-csi release,
+  `democratic-csi-iscsi-persistent`, with the same driver, portal and
+  initiator group. It is for data worth keeping. Its zvols keep the ZFS
+  default sync and stay on the NAS when a PVC is deleted. Its config secret
+  `api-key-secret-iscsi-persistent` comes from the same bootstrap script. It
+  must exist before `democratic-csi-iscsi-persistent` installs. The runners do
+  not use it.
 - `nfs-scratch` comes from a second democratic-csi release,
   `democratic-csi-scratch`. Its datasets have ZFS sync turned off, which makes
   small writes fast. Use it only for data that can be lost. Its config secret

@@ -1,0 +1,49 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: democratic-csi-iscsi-persistent
+  namespace: democratic-csi
+spec:
+  values:
+    controller:
+      driver:
+        enabled: true
+        image:
+          registry: docker.io/democraticcsi/democratic-csi
+          tag: ${DEMOCRATIC_CSI_DRIVER_IMAGE_TAG} # Set in postBuild production
+    # The node plugin runs the same driver build as the controller.
+    # The chart default hostIPC, hostPID and iscsiDirHostPath fit the Ubuntu nodes.
+    node:
+      driver:
+        image:
+          registry: docker.io/democraticcsi/democratic-csi
+          tag: ${DEMOCRATIC_CSI_DRIVER_IMAGE_TAG} # Set in postBuild production
+    csiDriver:
+      name: "iscsi"
+    storageClasses:
+      # For block volumes that hold data worth keeping.
+      - name: iscsi
+        defaultClass: false
+        # Keep the zvol on the NAS when a PVC is deleted. Remove released volumes by hand.
+        reclaimPolicy: Retain
+        # Creates the volume only once the pod has a node.
+        volumeBindingMode: WaitForFirstConsumer
+        allowVolumeExpansion: true
+        parameters:
+          # The only fstype key. The provisioner rejects fsType next to it. It also lets the kubelet apply the pod fsGroup.
+          csi.storage.k8s.io/fstype: ext4
+          detachedVolumesFromSnapshots: "false"
+        mountOptions:
+          - noatime
+        secrets:
+          provisioner-secret:
+          controller-publish-secret:
+          node-stage-secret:
+          node-publish-secret:
+          controller-expand-secret:
+    volumeSnapshotClasses: []
+    driver:
+      # Created by the tumo-platform bootstrap script. Its zvols keep the ZFS default sync.
+      existingConfigSecret: api-key-secret-iscsi-persistent
+      config:
+        driver: freenas-api-iscsi
