@@ -4,6 +4,19 @@ metadata:
   name: democratic-csi-iscsi-persistent
   namespace: democratic-csi
 spec:
+  # The CHAP user and secret for node logins. The tumo-platform bootstrap script creates iscsi-chap.
+  # The backslashes keep the dots in the node-db key names.
+  valuesFrom:
+    - kind: Secret
+      name: iscsi-chap
+      valuesKey: username
+      targetPath: 'storageClasses[0].secrets.node-stage-secret.node-db\.node\.session\.auth\.username'
+      literal: true
+    - kind: Secret
+      name: iscsi-chap
+      valuesKey: password
+      targetPath: 'storageClasses[0].secrets.node-stage-secret.node-db\.node\.session\.auth\.password'
+      literal: true
   values:
     controller:
       driver:
@@ -38,7 +51,9 @@ spec:
         secrets:
           provisioner-secret:
           controller-publish-secret:
+          # Nodes log in with CHAP. The user and secret come from valuesFrom.
           node-stage-secret:
+            node-db.node.session.auth.authmethod: CHAP
           node-publish-secret:
           controller-expand-secret:
     volumeSnapshotClasses: []
