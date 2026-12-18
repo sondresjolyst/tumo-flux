@@ -113,7 +113,6 @@ spec:
                 subPath: _tmp
         volumes:
           # An iSCSI block volume with ext4, created with the pod and deleted with it.
-          # The treeclicker release build peaks at 14 GiB. The size leaves room for other repos. The zvol is thin, so unused space costs nothing.
           - name: work
             ephemeral:
               volumeClaimTemplate:
