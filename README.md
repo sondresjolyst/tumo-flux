@@ -68,6 +68,9 @@ repos.
   `api-key-secret-iscsi-persistent` comes from the same bootstrap script. It
   must exist before `democratic-csi-iscsi-persistent` installs. The runners do
   not use it.
+- Both iSCSI releases log in with CHAP. The user and secret come from the
+  Secret `iscsi-chap`, which the same bootstrap script writes. Both releases
+  fail to reconcile until it exists.
 - `nfs-scratch` comes from a second democratic-csi release,
   `democratic-csi-scratch`. Its datasets have ZFS sync turned off, which makes
   small writes fast. Use it only for data that can be lost. Its config secret
