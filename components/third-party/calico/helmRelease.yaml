@@ -36,6 +36,11 @@ spec:
                   helm.sh/resource-policy: keep
   # Keep in step with scripts/calico/bootstrap.sh in tumo-platform.
   values:
+    # Native projectcalico.org/v3 CRDs since the 2026-12-18 DatastoreMigration.
+    tigeraOperator:
+      env:
+        - name: CALICO_API_GROUP
+          value: projectcalico.org/v3
     installation:
       enabled: true
       kubernetesProvider: ""
