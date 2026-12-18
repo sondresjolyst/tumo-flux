@@ -23,8 +23,7 @@ function artifacthub_version() {
         jq -er '.version // empty'
 }
 
-# Newest plain x.y.z version on ArtifactHub with the same major as $2 and a
-# minor at most $3 above it. For charts that only support short upgrade steps.
+# Newest x.y.z on ArtifactHub with the major of $2 and a minor at most $3 above it.
 function artifacthub_version_capped() {
     local repo="$1"
     local base="$2"
@@ -93,8 +92,7 @@ function get_version() {
                         continue
                     }
                 elif [[ "${entry}" =~ max-minor-step=([0-9]+) ]]; then
-                    # Step from the version on main, not from the PR branch,
-                    # so an unmerged bump is never stepped past.
+                    # Step from main, so an unmerged bump is never stepped past.
                     local step="${BASH_REMATCH[1]}"
                     local key=$(echo ${entry} | awk '{print $2}')
                     local base=$(git show "origin/main:${file#"${GITHUB_WORKSPACE}"/}" |

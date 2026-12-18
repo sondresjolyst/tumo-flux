@@ -21,8 +21,8 @@ Each layer substitutes `${VARIABLE}` from the `cluster-versions` and
 1. Add a line to `data` in `clusters/production/versions.yaml` in the form
    `MY_CHART_VERSION: 1.2.3 # https://artifacthub.io/packages/helm/<repo>/<chart>`.
    The URL comment lets the update workflow find and bump the version. For an
-   ArtifactHub chart, add `max-minor-step=N` after the URL to limit each bump
-   to N minor versions.
+   ArtifactHub chart, `max-minor-step=N` after the URL limits each bump to N
+   minor versions above the version on main.
 2. Use `${MY_CHART_VERSION}` in a manifest that one of the layers applies.
 
 Both changes can merge in one PR. The layers read the ConfigMap on every
@@ -32,38 +32,16 @@ as a number, such as `1.2`.
 
 ## Calico
 
-Calico is the pod network. The `calico` HelmRelease in `tigera-operator`
-installs the Tigera operator chart, and the operator runs Calico in
-`calico-system`. The pool is `192.169.0.0/16` with IPIP, the same as the
-kubeadm `podSubnet`.
+Calico is the pod network. The `calico` HelmRelease installs the Tigera
+operator, which runs Calico in `calico-system`. A new cluster gets Calico from
+`scripts/calico/bootstrap.sh` in tumo-platform before `flux bootstrap`.
 
-Flux needs a pod network to run, so a new cluster gets Calico from
-`scripts/calico/bootstrap.sh` in tumo-platform before `flux bootstrap`. Flux
-then takes over that Helm release.
+Do not add retries, rollback or pruning to this HelmRelease. A Helm uninstall
+takes the pod network down.
 
-The cluster first ran Calico from the `calico.yaml` manifest in `kube-system`.
-When the operator starts, it moves that install to `calico-system` node by
-node. The operator can only take over a manifest install of the same Calico
-version, so the first operator version was the running one, 3.26.1.
-
-A Helm uninstall or rollback would take the pod network down. So the
-HelmRelease has no retries or rollback, Flux never prunes it, and Helm keeps
-the `Installation` if the release is uninstalled.
-
-### Upgrading Calico
-
-The update workflow bumps `CALICO_VERSION` like any other chart. Calico
-supports an upgrade of at most two minor versions at a time, so its line in
-`versions.yaml` ends with `max-minor-step=2`. With that marker the workflow
-picks the newest version at most two minor versions above the one on main.
-An unmerged bump is never stepped past, so a cluster far behind catches up
-one PR at a time.
-
-After a Calico bump is merged, check that `kubectl get tigerastatus` shows
-every component Available.
-
-Up to v3.31 the chart holds the Calico CRDs and Flux replaces them on upgrade.
-From v3.32 the chart has no CRDs and the operator applies them itself.
+`CALICO_VERSION` has `max-minor-step=2`, because Calico upgrades at most two
+minor versions at a time. After each Calico bump, check that
+`kubectl get tigerastatus` shows every component Available.
 
 ## GitHub Actions runners
 
