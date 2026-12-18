@@ -25,6 +25,7 @@ patches:
   - path: ../../overlay/third-party/democratic-csi/helmRelease.yaml
   - path: ../../overlay/third-party/democratic-csi/helmRelease-scratch.yaml
   - path: ../../overlay/third-party/democratic-csi/helmRelease-iscsi.yaml
+  - path: ../../overlay/third-party/democratic-csi/helmRelease-iscsi-persistent.yaml
   - path: ../../overlay/third-party/democratic-csi/ociRepo.yaml
   - path: ../../overlay/third-party/descheduler/helmRelease.yaml
   - path: ../../overlay/third-party/grafana/helmRelease.yaml

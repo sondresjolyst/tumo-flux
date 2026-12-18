@@ -6,3 +6,4 @@ resources:
 - helmRelease.yaml
 - helmRelease-scratch.yaml
 - helmRelease-iscsi.yaml
+- helmRelease-iscsi-persistent.yaml
