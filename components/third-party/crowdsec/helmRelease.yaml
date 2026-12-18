@@ -54,9 +54,9 @@ spec:
             key: BOUNCER_KEY_traefik
       persistentVolume:
         data:
-          storageClassName: nfs
+          storageClassName: iscsi
         config:
-          storageClassName: nfs
+          storageClassName: iscsi
       metrics:
         serviceMonitor:
           enabled: true
