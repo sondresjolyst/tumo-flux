@@ -21,18 +21,20 @@ spec:
         app: buildkitd
     spec:
       automountServiceAccountToken: false
-      # The pod gets its own user namespace, which baseline needs for procMount Unmasked.
+      # procMount Unmasked requires its own user namespace.
       hostUsers: false
-      # Only the workers carry the Localhost seccomp and AppArmor profiles.
+      # Only nodes with the profiles installed.
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
-                  - key: node-role.kubernetes.io/control-plane
-                    operator: DoesNotExist
+                  - key: tumogroup.com/buildkit-profiles
+                    operator: In
+                    values:
+                      - "true"
       securityContext:
-        # The image maps uid 1000 to root in its user namespace. Other ids need a rebuilt image.
+        # The image maps uid 1000 to root in its user namespace. Other ids need a rebuilt image and new subid ranges.
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
@@ -87,7 +89,7 @@ spec:
                 - SETUID
                 - SETGID
             # containerd's default profiles plus the namespace and mount calls rootlesskit and runc need.
-            # tumo-platform installs them on the workers.
+            # The worker nodes carry them, installed by the tumo-platform ansible.
             seccompProfile:
               type: Localhost
               localhostProfile: profiles/buildkit-rootless.json
