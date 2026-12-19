@@ -77,6 +77,13 @@ spec:
           requests:
             cpu: "100m"
             memory: "512Mi"
+    # etcd and kube-proxy serve metrics over plain HTTP and take no token.
+    kubeEtcd:
+      serviceMonitor:
+        authorization: null
+    kubeProxy:
+      serviceMonitor:
+        authorization: null
     kube-state-metrics:
       rbac:
         extraRules:
