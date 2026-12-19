@@ -1,0 +1,8 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tumo-platform-tumo-runner
+  namespace: arc-runners
+spec:
+  values:
+    githubConfigUrl: https://github.com/sondresjolyst/tumo-platform
