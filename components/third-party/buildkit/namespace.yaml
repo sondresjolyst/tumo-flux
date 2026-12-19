@@ -1,0 +1,9 @@
+# Rootless BuildKit needs seccomp and AppArmor Unconfined, which only the privileged level admits.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: buildkit
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/warn: privileged
+    pod-security.kubernetes.io/audit: restricted

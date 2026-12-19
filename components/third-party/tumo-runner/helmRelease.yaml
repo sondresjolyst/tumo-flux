@@ -111,6 +111,10 @@ spec:
               - name: work
                 mountPath: /tmp
                 subPath: _tmp
+              # Client certificate for docker buildx --driver remote against buildkitd.buildkit.svc:1234.
+              - name: buildkit-certs
+                mountPath: /home/runner/buildkit-certs
+                readOnly: true
         volumes:
           # An iSCSI block volume with ext4, created with the pod and deleted with it.
           - name: work
@@ -123,3 +127,9 @@ spec:
                   resources:
                     requests:
                       storage: 30Gi
+          # Reflected from namespace buildkit. Optional so runners still start when BuildKit or reflector is down.
+          - name: buildkit-certs
+            secret:
+              secretName: buildkit-client-tls
+              defaultMode: 0440
+              optional: true

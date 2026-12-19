@@ -1,0 +1,13 @@
+# The cache is disposable. iscsi-scratch cannot expand, so a new size means recreating the PVC.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: buildkit-cache
+  namespace: buildkit
+spec:
+  storageClassName: iscsi-scratch
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
