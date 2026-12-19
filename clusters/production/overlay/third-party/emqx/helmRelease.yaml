@@ -16,7 +16,7 @@ spec:
       EMQX_LISTENERS__TCP__DEFAULT__PROXY_PROTOCOL: "true"
     persistence:
       enabled: true
-      storageClassName: nfs
+      storageClassName: iscsi
       size: 1Gi
     resources:
       requests:

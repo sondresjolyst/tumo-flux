@@ -42,7 +42,7 @@ spec:
           cpu: "100m"
           memory: "256Mi"
       persistence:
-        storageClass: nfs
+        storageClass: iscsi
         size: 20Gi
     gateway:
       enabled: false

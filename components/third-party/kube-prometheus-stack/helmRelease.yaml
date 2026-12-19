@@ -30,7 +30,7 @@ spec:
         storageSpec:
           volumeClaimTemplate:
             spec:
-              storageClassName: nfs
+              storageClassName: iscsi
               accessModes: ["ReadWriteOnce"]
               resources:
                 requests:
@@ -68,7 +68,7 @@ spec:
         storage:
           volumeClaimTemplate:
             spec:
-              storageClassName: nfs
+              storageClassName: iscsi
               accessModes: ["ReadWriteOnce"]
               resources:
                 requests:
