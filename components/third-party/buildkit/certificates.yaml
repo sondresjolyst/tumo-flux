@@ -17,9 +17,11 @@ spec:
   secretName: buildkit-ca
   duration: 87600h # 10y
   renewBefore: 720h # 30d
+  # Renewal keeps the key, so the ca.crt that leaf Secrets carry stays valid.
   privateKey:
     algorithm: ECDSA
     size: 256
+    rotationPolicy: Never
   issuerRef:
     kind: Issuer
     name: buildkit-selfsigned

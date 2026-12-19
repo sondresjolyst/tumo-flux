@@ -1,4 +1,5 @@
 # Based on examples/kubernetes/deployment+service.rootless.yaml and docs/rootless.md in moby/buildkit.
+# One daemon is shared by every runner, so only trusted private repos may use tumo-runner.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -35,7 +36,7 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - >-
-              sha256sum /certs/ca.crt /certs/tls.crt /certs/tls.key > /home/user/.local/tmp/certs.sha256
+              sha256sum /certs/ca.crt /certs/tls.crt /certs/tls.key > "$TMPDIR/certs.sha256"
               && exec rootlesskit buildkitd
               --config /etc/buildkit/buildkitd.toml
               --addr unix:///run/user/1000/buildkit/buildkitd.sock
@@ -59,10 +60,11 @@ spec:
               command:
                 - /bin/sh
                 - -c
-                - buildctl debug workers > /dev/null && sha256sum -c /home/user/.local/tmp/certs.sha256
+                - buildctl debug workers > /dev/null && sha256sum -c "$TMPDIR/certs.sha256"
             initialDelaySeconds: 5
             periodSeconds: 30
-            timeoutSeconds: 10
+            timeoutSeconds: 20
+            failureThreshold: 5
           securityContext:
             # rootlesskit maps the user namespace with newuidmap and newgidmap. They carry the
             # SETUID and SETGID file capabilities, which no_new_privs would block.
@@ -81,7 +83,7 @@ spec:
           resources:
             requests:
               cpu: 500m
-              memory: 1Gi
+              memory: 4Gi
               ephemeral-storage: 1Gi
             limits:
               cpu: "4"

@@ -15,6 +15,10 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: arc-runners
+          # Set by the ARC controller on runner pods only.
+          podSelector:
+            matchLabels:
+              actions-ephemeral-runner: "True"
       ports:
         - port: 1234
           protocol: TCP

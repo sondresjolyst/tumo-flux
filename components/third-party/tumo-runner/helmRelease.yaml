@@ -127,8 +127,9 @@ spec:
                   resources:
                     requests:
                       storage: 30Gi
-          # Reflected from namespace buildkit. infrastructure-configs waits for its certificate, so it exists before runners start.
+          # Reflected from namespace buildkit. Optional so runners still start when BuildKit or reflector is down.
           - name: buildkit-certs
             secret:
               secretName: buildkit-client-tls
               defaultMode: 0440
+              optional: true
