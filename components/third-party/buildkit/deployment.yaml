@@ -1,0 +1,109 @@
+# Based on examples/kubernetes/deployment+service.rootless.yaml and docs/rootless.md in moby/buildkit.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: buildkitd
+  namespace: buildkit
+  labels:
+    app: buildkitd
+spec:
+  replicas: 1
+  # The cache volume is ReadWriteOnce and buildkitd locks it, so the old pod has to stop first.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: buildkitd
+  template:
+    metadata:
+      labels:
+        app: buildkitd
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        # The image maps uid 1000 to root in its user namespace. Other ids need a rebuilt image.
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        # A recursive chown would rewrite the group of every cached file.
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: buildkitd
+          image: moby/buildkit:v0.35.2-rootless@sha256:0d706fe3ed5604c894881c3c2b15a15f786f90520c3e40d3954b93c03db52585
+          # buildkitd reads its certificates only at start. The hashes let the liveness probe restart it after a renewal.
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              sha256sum /certs/ca.crt /certs/tls.crt /certs/tls.key > /home/user/.local/tmp/certs.sha256
+              && exec rootlesskit buildkitd
+              --config /etc/buildkit/buildkitd.toml
+              --addr unix:///run/user/1000/buildkit/buildkitd.sock
+              --addr tcp://0.0.0.0:1234
+              --tlscacert /certs/ca.crt
+              --tlscert /certs/tls.crt
+              --tlskey /certs/tls.key
+              --oci-worker-no-process-sandbox
+          ports:
+            - name: buildkitd
+              containerPort: 1234
+              protocol: TCP
+          readinessProbe:
+            exec:
+              command: ["buildctl", "debug", "workers"]
+            initialDelaySeconds: 5
+            periodSeconds: 30
+            timeoutSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - buildctl debug workers > /dev/null && sha256sum -c /home/user/.local/tmp/certs.sha256
+            initialDelaySeconds: 5
+            periodSeconds: 30
+            timeoutSeconds: 10
+          securityContext:
+            # rootlesskit maps the user namespace with newuidmap and newgidmap. They carry the
+            # SETUID and SETGID file capabilities, which no_new_privs would block.
+            allowPrivilegeEscalation: true
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - SETUID
+                - SETGID
+            # rootlesskit and runc need unshare and mount.
+            seccompProfile:
+              type: Unconfined
+            appArmorProfile:
+              type: Unconfined
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+              ephemeral-storage: 1Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+              ephemeral-storage: 5Gi
+          volumeMounts:
+            - name: certs
+              mountPath: /certs
+              readOnly: true
+            - name: config
+              mountPath: /etc/buildkit
+              readOnly: true
+            - name: cache
+              mountPath: /home/user/.local/share/buildkit
+      volumes:
+        - name: certs
+          secret:
+            secretName: buildkitd-tls
+            defaultMode: 0440
+        - name: config
+          configMap:
+            name: buildkitd-config
+        - name: cache
+          persistentVolumeClaim:
+            claimName: buildkit-cache

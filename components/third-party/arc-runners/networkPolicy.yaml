@@ -1,4 +1,4 @@
-# Runners take no connections and reach only DNS and the public internet.
+# Runners take no connections and reach only DNS, buildkitd and the public internet.
 # The excluded ranges cover the API server, the service network, the LAN
 # and 192.169.0.0/16, the Calico pod CIDR.
 apiVersion: networking.k8s.io/v1
@@ -23,6 +23,13 @@ spec:
         - port: 53
           protocol: UDP
         - port: 53
+          protocol: TCP
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: buildkit
+      ports:
+        - port: 1234
           protocol: TCP
     - to:
         - ipBlock:
