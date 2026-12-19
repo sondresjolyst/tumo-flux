@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
 - ociRepo.yaml
 - helmRelease-treeclicker.yaml
+- helmRelease-tumo-platform.yaml
 patches:
   # Every scale set in arc-runners gets the shared values. Each repo only adds its own HelmRelease.
   - path: helmRelease.yaml
