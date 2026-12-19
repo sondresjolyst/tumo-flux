@@ -21,8 +21,20 @@ spec:
         app: buildkitd
     spec:
       automountServiceAccountToken: false
+      # procMount Unmasked requires its own user namespace.
+      hostUsers: false
+      # Only nodes with the profiles installed.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: tumogroup.com/buildkit-profiles
+                    operator: In
+                    values:
+                      - "true"
       securityContext:
-        # The image maps uid 1000 to root in its user namespace. Other ids need a rebuilt image.
+        # The image maps uid 1000 to root in its user namespace. Other ids need a rebuilt image and new subid ranges.
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
@@ -44,7 +56,6 @@ spec:
               --tlscacert /certs/ca.crt
               --tlscert /certs/tls.crt
               --tlskey /certs/tls.key
-              --oci-worker-no-process-sandbox
           ports:
             - name: buildkitd
               containerPort: 1234
@@ -69,17 +80,22 @@ spec:
             # rootlesskit maps the user namespace with newuidmap and newgidmap. They carry the
             # SETUID and SETGID file capabilities, which no_new_privs would block.
             allowPrivilegeEscalation: true
+            # Each build step mounts its own /proc in a new PID namespace.
+            procMount: Unmasked
             capabilities:
               drop:
                 - ALL
               add:
                 - SETUID
                 - SETGID
-            # rootlesskit and runc need unshare and mount.
+            # containerd's default profiles plus the namespace and mount calls rootlesskit and runc need.
+            # The worker nodes carry them, installed by the tumo-platform ansible.
             seccompProfile:
-              type: Unconfined
+              type: Localhost
+              localhostProfile: profiles/buildkit-rootless.json
             appArmorProfile:
-              type: Unconfined
+              type: Localhost
+              localhostProfile: buildkit-rootless
           resources:
             requests:
               cpu: 500m
@@ -98,6 +114,14 @@ spec:
               readOnly: true
             - name: cache
               mountPath: /home/user/.local/share/buildkit
+            - name: subid
+              mountPath: /etc/subuid
+              subPath: subuid
+              readOnly: true
+            - name: subid
+              mountPath: /etc/subgid
+              subPath: subgid
+              readOnly: true
       volumes:
         - name: certs
           secret:
@@ -106,6 +130,9 @@ spec:
         - name: config
           configMap:
             name: buildkitd-config
+        - name: subid
+          configMap:
+            name: buildkitd-subid
         - name: cache
           persistentVolumeClaim:
             claimName: buildkit-cache
