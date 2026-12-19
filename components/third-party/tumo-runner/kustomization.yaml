@@ -10,3 +10,11 @@ patches:
     target:
       kind: HelmRelease
       namespace: arc-runners
+  # Lint jobs are light, so tumo-platform runs two at a time. This comes after the shared values so it wins.
+  - target:
+      kind: HelmRelease
+      name: tumo-platform-tumo-runner
+    patch: |-
+      - op: replace
+        path: /spec/values/maxRunners
+        value: 2
