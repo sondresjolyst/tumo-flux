@@ -104,3 +104,8 @@ spec:
     monitoring:
       serviceMonitor:
         enabled: true
+    # No loki_rule ConfigMaps or Secrets exist and the ruler reads no rules directory,
+    # so the rules sidecar only added restarts when its API watch stalled.
+    sidecar:
+      rules:
+        enabled: false
