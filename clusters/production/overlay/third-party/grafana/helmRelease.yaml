@@ -28,12 +28,56 @@ spec:
             url: http://prometheus-operator-prometheus.monitor.svc.cluster.local:9090
             access: proxy
             isDefault: true
-    # Backup alerts from pbs-exporter. They go to the default notification policy.
-    # The query results are the thresholds in seconds or as a share of the datastore.
+    # Grafana-managed alerts. They go to the default notification policy.
     alerting:
       rules.yaml:
         apiVersion: 1
         groups:
+          # Grafana evaluates this rule itself, so it fires when Prometheus cannot.
+          - orgId: 1
+            name: monitoring
+            folder: Platform
+            interval: 1m
+            rules:
+              - uid: prometheus-down
+                title: "Monitoring: Prometheus down"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      # Empty when Prometheus answers but scrapes no target.
+                      expr: count(up == 1)
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: lt
+                            params: [1]
+                # A failed query and an empty result both fire this rule, not a DatasourceError alert.
+                noDataState: Alerting
+                execErrState: Alerting
+                for: 5m
+                labels:
+                  app: prometheus
+                  severity: critical
+                annotations:
+                  summary: Grafana cannot query Prometheus, or Prometheus has no data.
+                  description: >-
+                    Every alert on Prometheus data is blind until this resolves. Check the pod
+                    prometheus-prometheus-operator-prometheus-0 in the namespace monitor, its events
+                    and its logs.
+          # Backup alerts from pbs-exporter.
+          # The query results are the thresholds in seconds or as a share of the datastore.
           - orgId: 1
             name: backups
             folder: Platform
