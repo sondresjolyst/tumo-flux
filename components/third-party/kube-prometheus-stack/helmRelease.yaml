@@ -62,13 +62,21 @@ spec:
                   sleep 30 &
                   wait
                 done
+            # Gives a slow volume attach up to three minutes for the first heartbeat.
+            startupProbe:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - find /run/storage-check/heartbeat -mmin -2 | grep -q .
+              periodSeconds: 10
+              failureThreshold: 18
             livenessProbe:
               exec:
                 command:
                   - sh
                   - -c
                   - find /run/storage-check/heartbeat -mmin -2 | grep -q .
-              initialDelaySeconds: 30
               periodSeconds: 30
               timeoutSeconds: 5
               failureThreshold: 2
@@ -159,13 +167,21 @@ spec:
                   sleep 30 &
                   wait
                 done
+            # Gives a slow volume attach up to three minutes for the first heartbeat.
+            startupProbe:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - find /run/storage-check/heartbeat -mmin -2 | grep -q .
+              periodSeconds: 10
+              failureThreshold: 18
             livenessProbe:
               exec:
                 command:
                   - sh
                   - -c
                   - find /run/storage-check/heartbeat -mmin -2 | grep -q .
-              initialDelaySeconds: 30
               periodSeconds: 30
               timeoutSeconds: 5
               failureThreshold: 2

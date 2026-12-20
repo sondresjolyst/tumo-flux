@@ -9,9 +9,10 @@ spec:
       version: ${DESCHEDULER_VERSION} # Set in postBuild production
   values:
     deschedulerPolicy:
-      # Evicts at most two pods per namespace each run, for every profile. The EMQX
-      # PodDisruptionBudget still keeps its quorum, since evictions go through the eviction API.
-      maxNoOfPodsToEvictPerNamespace: 2
+      # Evicts at most one pod per namespace each run, for every profile. This limit is what
+      # makes replicated workloads heal one pod at a time. The EMQX PodDisruptionBudget only
+      # guards Ready pods, since it lets not ready pods be evicted. Monitor heals one pod per run.
+      maxNoOfPodsToEvictPerNamespace: 1
       profiles:
         - name: PodLifeTime
           pluginConfig:
