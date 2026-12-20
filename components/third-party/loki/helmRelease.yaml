@@ -44,6 +44,48 @@ spec:
       persistence:
         storageClass: iscsi
         size: 20Gi
+      # Loki keeps answering its probes when /var/loki fails, and its image has no shell.
+      # This sidecar writes to the volume, so a failing volume ends in CrashLoopBackOff,
+      # which the descheduler heals by evicting the pod.
+      extraContainers:
+        - name: storage-check
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+          command:
+            - sh
+            - -c
+            - |
+              trap "exit 0" TERM
+              sleep 2147483647 &
+              wait
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - dd if=/dev/zero of=/var/loki/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /var/loki/.liveness
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi
+            limits:
+              cpu: 20m
+              memory: 16Mi
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 10001
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: storage
+              mountPath: /var/loki
     gateway:
       enabled: false
     backend:

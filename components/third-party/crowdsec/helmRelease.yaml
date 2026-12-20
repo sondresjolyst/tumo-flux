@@ -19,6 +19,41 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
+  # The chart hardcodes the LAPI probes. /health answers even when a volume fails,
+  # so liveness writes to the data and config volumes and opens the database instead.
+  # A failing volume then ends in CrashLoopBackOff, which the descheduler heals.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: crowdsec-lapi
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: crowdsec-lapi
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: crowdsec-lapi
+                        livenessProbe:
+                          httpGet: null
+                          exec:
+                            command:
+                              - sh
+                              - -c
+                              - >-
+                                dd if=/dev/zero of=/var/lib/crowdsec/data/.liveness bs=512 count=1 conv=fsync 2>/dev/null
+                                && rm -f /var/lib/crowdsec/data/.liveness
+                                && dd if=/dev/zero of=/etc/crowdsec_data/.liveness bs=512 count=1 conv=fsync 2>/dev/null
+                                && rm -f /etc/crowdsec_data/.liveness
+                                && cscli machines list -o raw >/dev/null
+                          periodSeconds: 30
+                          timeoutSeconds: 10
+                          failureThreshold: 3
+                          successThreshold: 1
   values:
     container_runtime: containerd
     config:
