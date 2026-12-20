@@ -17,12 +17,11 @@ spec:
   install:
     remediation:
       retries: 3
-  # The chart hardcodes the probes. /status answers even when the data volume fails,
-  # so liveness also writes to the volume. A failing volume then ends in CrashLoopBackOff,
-  # which the descheduler heals.
   postRenderers:
     - kustomize:
         patches:
+          # /status answers even when the data volume fails. This sidecar writes to the volume,
+          # so a failing volume ends in CrashLoopBackOff, which the descheduler heals.
           - target:
               kind: StatefulSet
               name: emqx
@@ -35,26 +34,61 @@ spec:
                 template:
                   spec:
                     containers:
-                      - name: emqx
+                      - name: storage-check
+                        image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+                        command:
+                          - sh
+                          - -c
+                          - |
+                            trap "exit 0" TERM
+                            sleep 2147483647 &
+                            wait
                         livenessProbe:
-                          httpGet: null
                           exec:
                             command:
                               - sh
                               - -c
-                              - >-
-                                dd if=/dev/zero of=/opt/emqx/data/.liveness bs=512 count=1 conv=fsync 2>/dev/null
-                                && rm -f /opt/emqx/data/.liveness
-                                && curl -fsS -o /dev/null --max-time 5 http://localhost:18083/status
-                          initialDelaySeconds: 60
+                              - timeout 20 dd if=/dev/zero of=/opt/emqx/data/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /opt/emqx/data/.liveness
+                          initialDelaySeconds: 30
                           periodSeconds: 30
-                          timeoutSeconds: 10
+                          timeoutSeconds: 30
                           failureThreshold: 3
-                          successThreshold: 1
+                        resources:
+                          requests:
+                            cpu: 20m
+                            memory: 16Mi
+                          limits:
+                            cpu: 20m
+                            memory: 16Mi
+                        securityContext:
+                          runAsUser: 1000
+                          runAsGroup: 1000
+                          runAsNonRoot: true
+                          allowPrivilegeEscalation: false
+                          readOnlyRootFilesystem: true
+                          capabilities:
+                            drop:
+                              - ALL
+                        volumeMounts:
+                          - name: emqx-data
+                            mountPath: /opt/emqx/data
+          # A pod that is not ready, such as one in CrashLoopBackOff, may still be evicted.
+          # Otherwise one broken EMQX pod would block its own eviction.
+          - target:
+              kind: PodDisruptionBudget
+              name: emqx-pdb
+            patch: |-
+              - op: add
+                path: /spec/unhealthyPodEvictionPolicy
+                value: AlwaysAllow
   values:
     # Lets the descheduler StorageHeal profile evict EMQX when its volume fails.
     podLabels:
       tumo-flux/storage-heal: "true"
+    # Keeps two of the three nodes up during evictions and drains.
+    pdb:
+      enabled: true
+      maxUnavailable: 1
     resources:
       requests:
         memory: "512Mi"
