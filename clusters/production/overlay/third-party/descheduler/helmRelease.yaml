@@ -10,18 +10,6 @@ spec:
   values:
     deschedulerPolicy:
       profiles:
-        - name: PodLifeTime
-          pluginConfig:
-          - name: "PodLifeTime"
-            args:
-              maxPodLifeTimeSeconds: 86400
-              labelSelector:
-                matchLabels:
-                  app.kubernetes.io/instance: telegraf
-          plugins:
-            deschedule:
-              enabled:
-                - "PodLifeTime"
         # Evicts pods stuck in CrashLoopBackOff, so a broken volume is unstaged and mounted fresh on the new pod.
         - name: CrashLoopHeal
           pluginConfig:
