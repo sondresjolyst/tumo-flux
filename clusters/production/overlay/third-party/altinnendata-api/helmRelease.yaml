@@ -93,6 +93,23 @@ spec:
         secretKeyRef:
           key: DATAPROTECTION__CERTIFICATE
           name: altinnendata-api-secrets
+      # The MCP sign-in server: its public addresses and the certificates that sign and encrypt its tokens.
+      - name: MCP__ISSUER
+        secretKeyRef:
+          key: MCP__ISSUER
+          name: altinnendata-api-secrets
+      - name: MCP__RESOURCEURL
+        secretKeyRef:
+          key: MCP__RESOURCEURL
+          name: altinnendata-api-secrets
+      - name: MCP__SIGNINGCERTIFICATE
+        secretKeyRef:
+          key: MCP__SIGNINGCERTIFICATE
+          name: altinnendata-api-secrets
+      - name: MCP__ENCRYPTIONCERTIFICATE
+        secretKeyRef:
+          key: MCP__ENCRYPTIONCERTIFICATE
+          name: altinnendata-api-secrets
     podLabels:
       logformat: serilog
     image:
