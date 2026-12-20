@@ -1,0 +1,34 @@
+# Only Prometheus scrapes the exporter, and the exporter only reaches the two
+# servers. The host aliases make DNS unnecessary.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pbs-exporter
+  namespace: monitor
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: pbs-exporter
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        # Set by the Prometheus operator on the Prometheus pods.
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - port: 10019
+          protocol: TCP
+        - port: 10020
+          protocol: TCP
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 192.168.1.118/32
+        - ipBlock:
+            cidr: 192.168.1.6/32
+      ports:
+        - port: 8007
+          protocol: TCP

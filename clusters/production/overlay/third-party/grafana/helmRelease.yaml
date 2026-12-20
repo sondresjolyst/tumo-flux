@@ -28,3 +28,200 @@ spec:
             url: http://prometheus-operator-prometheus.monitor.svc.cluster.local:9090
             access: proxy
             isDefault: true
+    # Backup alerts from pbs-exporter. They go to the default notification policy.
+    # The query results are the thresholds in seconds or as a share of the datastore.
+    alerting:
+      rules.yaml:
+        apiVersion: 1
+        groups:
+          - orgId: 1
+            name: backups
+            folder: Platform
+            interval: 5m
+            rules:
+              - uid: pbs-store-stale
+                title: "Backups: stale on pbs-store"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      expr: time() - max by (backup_type, vm_id, vm_name) (pbs_snapshot_vm_last_timestamp{datastore="pbs-store"})
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: gt
+                            params: [93600]
+                noDataState: OK
+                execErrState: Error
+                for: 30m
+                dashboardUid: pbs-backups
+                panelId: 5
+                labels:
+                  app: backup
+                  severity: critical
+                annotations:
+                  summary: The newest backup of a guest on pbs-store is older than 26 hours.
+                  description: >-
+                    The nightly backup at 22:00 on pve did not finish for this guest. Check the
+                    backup task log on pve. If the guest was removed, remove its backup group.
+              - uid: pbs-remote-stale
+                title: "Backups: stale on pbs-remote"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      expr: time() - max by (backup_type, vm_id, vm_name) (pbs_snapshot_vm_last_timestamp{datastore="pbs-remote"})
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: gt
+                            params: [115200]
+                noDataState: OK
+                execErrState: Error
+                for: 30m
+                dashboardUid: pbs-backups
+                panelId: 5
+                labels:
+                  app: backup
+                  severity: warning
+                annotations:
+                  summary: The newest copy of a guest on pbs-remote is older than 32 hours.
+                  description: >-
+                    The sync job pve-pbs-store at 03:30 on pbs-synology-ds1525 did not copy the last
+                    backup, or the backup on pve is stale too. Check the sync task log on the Synology VM.
+              - uid: pbs-remote-missing
+                title: "Backups: guest missing on pbs-remote"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      # Only while the Synology VM answers, so an outage there is the exporter alert.
+                      expr: >-
+                        (max by (backup_type, vm_id, vm_name) (pbs_snapshot_vm_last_timestamp{datastore="pbs-store"})
+                        unless on (backup_type, vm_id) pbs_snapshot_vm_last_timestamp{datastore="pbs-remote"})
+                        and on () (min(pbs_up{job="pbs-exporter", pbs="pbs-synology-ds1525"}) == 1)
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: gt
+                            params: [0]
+                noDataState: OK
+                execErrState: Error
+                for: 12h
+                dashboardUid: pbs-backups
+                panelId: 5
+                labels:
+                  app: backup
+                  severity: warning
+                annotations:
+                  summary: A guest has backups on pbs-store and none on pbs-remote.
+                  description: >-
+                    The sync job pve-pbs-store has not copied this guest for 12 hours. A new guest
+                    is copied at the next 03:30 sync.
+              - uid: pbs-datastore-full
+                title: "Backups: datastore over 85 percent full"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      expr: max by (datastore) (pbs_used / pbs_size)
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: gt
+                            params: [0.85]
+                noDataState: OK
+                execErrState: Error
+                for: 30m
+                dashboardUid: pbs-backups
+                panelId: 9
+                labels:
+                  app: backup
+                  severity: warning
+                annotations:
+                  summary: A backup datastore is more than 85 percent full.
+                  description: >-
+                    Prune and garbage collection free space only down to the retention in
+                    tumo-platform group_vars/backup.yml. Lower the retention or add disk.
+              - uid: pbs-exporter-down
+                title: "Backups: exporter down"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      # pbs_up is 0 when a call to the server fails. up is 0 when the scrape fails.
+                      expr: min by (pbs) (pbs_up{job="pbs-exporter"}) or min by (pbs) (up{job="pbs-exporter"})
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: lt
+                            params: [1]
+                # No series at all means the exporter is not deployed or not scraped.
+                noDataState: Alerting
+                execErrState: Error
+                for: 15m
+                dashboardUid: pbs-backups
+                panelId: 4
+                labels:
+                  app: backup
+                  severity: critical
+                annotations:
+                  summary: pbs-exporter cannot read a backup server.
+                  description: >-
+                    The backup alerts are blind for this server. Check the pbs-exporter pod logs in
+                    monitor. A rejected token or certificate shows there.

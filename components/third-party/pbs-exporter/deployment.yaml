@@ -1,0 +1,158 @@
+# One container per Proxmox Backup Server, because the exporter takes one token.
+# The tumo-platform backup-servers playbook creates the tokens and writes the
+# Secrets pbs-exporter-pve and pbs-exporter-pbs-synology-ds1525.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pbs-exporter
+  namespace: monitor
+  labels:
+    app.kubernetes.io/name: pbs-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pbs-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pbs-exporter
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # The certificates name the hosts, not their addresses.
+      hostAliases:
+        - ip: 192.168.1.118
+          hostnames:
+            - pve
+        - ip: 192.168.1.6
+          hostnames:
+            - pbs-synology-ds1525
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pve
+          image: ghcr.io/natrontech/pbs-exporter:v0.11.0@sha256:e4b2b42174322993500ea7dcaf3d5c733a085a9d5656d7ec2cc9db0e76c75b89
+          env:
+            - name: PBS_ENDPOINT
+              value: https://pve:8007
+            - name: PBS_LISTEN_ADDRESS
+              value: ":10019"
+            # Each request, and the whole scrape. The scrape timeout in the ServiceMonitor is longer.
+            - name: PBS_TIMEOUT
+              value: 30s
+            - name: PBS_WRITE_TIMEOUT
+              value: 55s
+            # Trusts only the certificate of this server.
+            - name: SSL_CERT_FILE
+              value: /etc/pbs-exporter/ca/pve.crt
+            - name: PBS_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: pbs-exporter-pve
+                  key: username
+            - name: PBS_API_TOKEN_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: pbs-exporter-pve
+                  key: token-name
+            - name: PBS_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pbs-exporter-pve
+                  key: token
+          ports:
+            - name: pve
+              containerPort: 10019
+              protocol: TCP
+          # The root page answers without calling the server.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: pve
+          livenessProbe:
+            httpGet:
+              path: /
+              port: pve
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - name: ca
+              mountPath: /etc/pbs-exporter/ca
+              readOnly: true
+        - name: synology
+          image: ghcr.io/natrontech/pbs-exporter:v0.11.0@sha256:e4b2b42174322993500ea7dcaf3d5c733a085a9d5656d7ec2cc9db0e76c75b89
+          env:
+            - name: PBS_ENDPOINT
+              value: https://pbs-synology-ds1525:8007
+            - name: PBS_LISTEN_ADDRESS
+              value: ":10020"
+            - name: PBS_TIMEOUT
+              value: 30s
+            - name: PBS_WRITE_TIMEOUT
+              value: 55s
+            - name: SSL_CERT_FILE
+              value: /etc/pbs-exporter/ca/pbs-synology-ds1525.crt
+            - name: PBS_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: pbs-exporter-pbs-synology-ds1525
+                  key: username
+            - name: PBS_API_TOKEN_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: pbs-exporter-pbs-synology-ds1525
+                  key: token-name
+            - name: PBS_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pbs-exporter-pbs-synology-ds1525
+                  key: token
+          ports:
+            - name: synology
+              containerPort: 10020
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: synology
+          livenessProbe:
+            httpGet:
+              path: /
+              port: synology
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - name: ca
+              mountPath: /etc/pbs-exporter/ca
+              readOnly: true
+      volumes:
+        - name: ca
+          configMap:
+            name: pbs-exporter-ca

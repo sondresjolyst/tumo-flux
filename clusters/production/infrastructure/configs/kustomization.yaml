@@ -3,6 +3,8 @@ kind: Kustomization
 resources:
   # Needs the cert-manager CRDs from infrastructure-controllers.
   - ../../../../components/third-party/buildkit
+  # Needs the ServiceMonitor CRD from kube-prometheus-stack.
+  - ../../../../components/third-party/pbs-exporter
   - ../../overlay/third-party/cert-manager
   - ../../overlay/third-party/traefik
 patches:

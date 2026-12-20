@@ -4,3 +4,14 @@ resources:
 - ociRepo.yaml
 - helmRelease.yaml
 - namespace.yaml
+# Dashboards kept in git. Grafana reads them from the ConfigMap, so they cannot be edited in the UI.
+configMapGenerator:
+- name: grafana-dashboards-platform
+  namespace: monitor
+  files:
+  - dashboards/backups.json
+  options:
+    disableNameSuffixHash: true
+    annotations:
+      # Grafana variables such as ${__from} in dashboard JSON are not Flux substitutions.
+      kustomize.toolkit.fluxcd.io/substitute: disabled

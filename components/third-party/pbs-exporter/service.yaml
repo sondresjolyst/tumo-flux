@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pbs-exporter
+  namespace: monitor
+  labels:
+    app.kubernetes.io/name: pbs-exporter
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: pbs-exporter
+  ports:
+    - name: pve
+      port: 10019
+      targetPort: pve
+      protocol: TCP
+    - name: synology
+      port: 10020
+      targetPort: synology
+      protocol: TCP

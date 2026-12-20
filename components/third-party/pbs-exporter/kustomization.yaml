@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- deployment.yaml
+- service.yaml
+- serviceMonitor.yaml
+- networkPolicy.yaml
+# The self-signed certificates of both servers, copied from port 8007. pve has
+# SHA-256 91:E2:E8:EF:DC:8B:4A:6D:F4:DF:76:B6:1B:24:DC:A9:A7:06:55:12:12:02:01:EF:A4:9B:A7:16:CD:36:5D:E6
+# and pbs-synology-ds1525 has
+# DC:EE:16:3E:22:6A:33:E5:DE:C8:44:95:1F:27:5E:7E:3E:80:32:D5:E6:00:C2:9A:30:BE:29:ED:8D:52:88:4A.
+# A new certificate on a server stops its scrapes until the file here is replaced.
+configMapGenerator:
+- name: pbs-exporter-ca
+  namespace: monitor
+  files:
+  - certs/pve.crt
+  - certs/pbs-synology-ds1525.crt
