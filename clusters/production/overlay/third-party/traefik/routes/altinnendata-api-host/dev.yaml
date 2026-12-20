@@ -1,0 +1,17 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: altinnendata-api-host
+  namespace: altinnendata-dev
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - kind: Rule
+    # The API under the site's own domain. /health stays reachable only from inside the cluster.
+    match: Host(`api-dev.altinnendata.no`) && !PathPrefix(`/health`)
+    services:
+    - name: altinnendata-api
+      port: 80
+  tls:
+    secretName: altinnendata-wildcard-tls-cert
