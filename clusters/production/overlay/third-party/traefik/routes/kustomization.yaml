@@ -7,6 +7,7 @@ resources:
 - sjolystinnovationRedirect.yaml
 - julalanRedirect.yaml
 - altinnendata-api-health
+- altinnendata-mcp
 - nstuning-api-health
 - pyttogpanne-api-health
 - treeclicker-api-health
