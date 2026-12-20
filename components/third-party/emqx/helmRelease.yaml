@@ -48,7 +48,7 @@ spec:
                             command:
                               - sh
                               - -c
-                              - timeout 20 dd if=/dev/zero of=/opt/emqx/data/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /opt/emqx/data/.liveness
+                              - timeout 20 dd if=/dev/zero of=/opt/emqx/data/.liveness bs=4096 count=1 oflag=direct conv=notrunc 2>/dev/null
                           initialDelaySeconds: 30
                           periodSeconds: 30
                           timeoutSeconds: 30
