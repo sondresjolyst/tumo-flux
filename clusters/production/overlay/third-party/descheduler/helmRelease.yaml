@@ -22,3 +22,29 @@ spec:
             deschedule:
               enabled:
                 - "PodLifeTime"
+        # Evicts pods stuck in CrashLoopBackOff, so a broken volume is unstaged and mounted fresh on the new pod.
+        - name: CrashLoopHeal
+          pluginConfig:
+          - name: "DefaultEvictor"
+            args:
+              podProtections:
+                defaultDisabled:
+                  - "PodsWithLocalStorage"
+          - name: "RemovePodsHavingTooManyRestarts"
+            args:
+              podRestartThreshold: 10
+              includingInitContainers: true
+              states:
+                - "CrashLoopBackOff"
+              namespaces:
+                exclude:
+                  - "kube-system"
+                  - "flux-system"
+                  - "calico-system"
+                  - "tigera-operator"
+                  - "metallb-system"
+                  - "democratic-csi"
+          plugins:
+            deschedule:
+              enabled:
+                - "RemovePodsHavingTooManyRestarts"
