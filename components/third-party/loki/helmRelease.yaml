@@ -65,10 +65,10 @@ spec:
               command:
                 - sh
                 - -c
-                - dd if=/dev/zero of=/var/loki/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /var/loki/.liveness
+                - timeout 20 dd if=/dev/zero of=/var/loki/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /var/loki/.liveness
             initialDelaySeconds: 30
             periodSeconds: 30
-            timeoutSeconds: 10
+            timeoutSeconds: 30
             failureThreshold: 3
           resources:
             requests:

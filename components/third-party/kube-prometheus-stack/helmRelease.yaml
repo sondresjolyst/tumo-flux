@@ -56,10 +56,10 @@ spec:
                 command:
                   - sh
                   - -c
-                  - dd if=/dev/zero of=/prometheus/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /prometheus/.liveness
+                  - timeout 20 dd if=/dev/zero of=/prometheus/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /prometheus/.liveness
               initialDelaySeconds: 30
               periodSeconds: 30
-              timeoutSeconds: 10
+              timeoutSeconds: 30
               failureThreshold: 3
             resources:
               requests:
@@ -140,10 +140,10 @@ spec:
                 command:
                   - sh
                   - -c
-                  - dd if=/dev/zero of=/alertmanager/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /alertmanager/.liveness
+                  - timeout 20 dd if=/dev/zero of=/alertmanager/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /alertmanager/.liveness
               initialDelaySeconds: 30
               periodSeconds: 30
-              timeoutSeconds: 10
+              timeoutSeconds: 30
               failureThreshold: 3
             resources:
               requests:

@@ -45,13 +45,13 @@ spec:
                               - sh
                               - -c
                               - >-
-                                dd if=/dev/zero of=/var/lib/crowdsec/data/.liveness bs=512 count=1 conv=fsync 2>/dev/null
+                                timeout 20 dd if=/dev/zero of=/var/lib/crowdsec/data/.liveness bs=512 count=1 conv=fsync 2>/dev/null
                                 && rm -f /var/lib/crowdsec/data/.liveness
-                                && dd if=/dev/zero of=/etc/crowdsec_data/.liveness bs=512 count=1 conv=fsync 2>/dev/null
+                                && timeout 20 dd if=/dev/zero of=/etc/crowdsec_data/.liveness bs=512 count=1 conv=fsync 2>/dev/null
                                 && rm -f /etc/crowdsec_data/.liveness
                                 && cscli machines list -o raw >/dev/null
                           periodSeconds: 30
-                          timeoutSeconds: 10
+                          timeoutSeconds: 45
                           failureThreshold: 3
                           successThreshold: 1
   values:
