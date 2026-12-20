@@ -18,3 +18,61 @@ patches:
       - op: replace
         path: /spec/values/maxRunners
         value: 2
+  # Every treeclicker job runs here and takes about 5 minutes with pod start, so it runs two at a time.
+  - target:
+      kind: HelmRelease
+      name: treeclicker-tumo-runner
+    patch: |-
+      - op: replace
+        path: /spec/values/maxRunners
+        value: 2
+  # The treeclicker API tests need Postgres at localhost:5432. The runner has no Docker daemon,
+  # so workflow services cannot start it. A native sidecar runs it in the pod instead.
+  # Its startup probe holds the runner back until Postgres takes connections.
+  - target:
+      kind: HelmRelease
+      name: treeclicker-tumo-runner
+    patch: |-
+      - op: add
+        path: /spec/values/template/spec/initContainers
+        value:
+          - name: postgres
+            image: docker.io/library/postgres:19.0@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6
+            restartPolicy: Always
+            env:
+              # Throwaway password for a database that only lives as long as the pod.
+              - name: POSTGRES_PASSWORD
+                value: test-only-password
+            startupProbe:
+              exec:
+                command: ["pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+              periodSeconds: 1
+              failureThreshold: 60
+            readinessProbe:
+              exec:
+                command: ["pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+              periodSeconds: 10
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 500m
+                memory: 512Mi
+                ephemeral-storage: 1Gi
+              limits:
+                cpu: 500m
+                memory: 512Mi
+                ephemeral-storage: 1Gi
+            volumeMounts:
+              # Postgres 18 and later keep PGDATA in a folder per major version under this path.
+              - name: postgres-data
+                mountPath: /var/lib/postgresql
+      - op: add
+        path: /spec/values/template/spec/volumes/-
+        value:
+          name: postgres-data
+          emptyDir:
+            sizeLimit: 1Gi
