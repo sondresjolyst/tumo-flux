@@ -8,6 +8,7 @@ resources:
 - julalanRedirect.yaml
 - altinnendata-api-health
 - altinnendata-mcp
+- altinnendata-api-host
 - nstuning-api-health
 - pyttogpanne-api-health
 - treeclicker-api-health
