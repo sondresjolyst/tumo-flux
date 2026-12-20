@@ -17,7 +17,102 @@ spec:
   install:
     remediation:
       retries: 3
+  postRenderers:
+    - kustomize:
+        patches:
+          # /status answers even when the data volume fails. This sidecar writes to the volume,
+          # so a failing volume ends in CrashLoopBackOff, which the descheduler heals.
+          - target:
+              kind: StatefulSet
+              name: emqx
+            patch: |-
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: emqx
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: storage-check
+                        image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+                        # Writes one block to the volume every 30 seconds and touches a heartbeat on success.
+                        # A stuck write holds up the loop, so at most one write hangs and the heartbeat ages.
+                        command:
+                          - sh
+                          - -c
+                          - |
+                            trap "exit 0" TERM
+                            while true; do
+                              (timeout 20 dd if=/dev/zero of=/opt/emqx/data/.liveness bs=4096 count=1 oflag=direct conv=notrunc status=none 2>&1 && touch /run/storage-check/heartbeat || echo "storage-check: write failed") &
+                              wait
+                              sleep 30 &
+                              wait
+                            done
+                        # Gives a slow volume attach up to three minutes for the first heartbeat.
+                        startupProbe:
+                          exec:
+                            command:
+                              - sh
+                              - -c
+                              - find /run/storage-check/heartbeat -mmin -2 | grep -q .
+                          periodSeconds: 10
+                          failureThreshold: 18
+                        livenessProbe:
+                          exec:
+                            command:
+                              - sh
+                              - -c
+                              - find /run/storage-check/heartbeat -mmin -2 | grep -q .
+                          periodSeconds: 30
+                          timeoutSeconds: 5
+                          failureThreshold: 2
+                        resources:
+                          requests:
+                            cpu: 20m
+                            memory: 16Mi
+                          limits:
+                            cpu: 20m
+                            memory: 16Mi
+                        securityContext:
+                          runAsUser: 1000
+                          runAsGroup: 1000
+                          runAsNonRoot: true
+                          allowPrivilegeEscalation: false
+                          readOnlyRootFilesystem: true
+                          capabilities:
+                            drop:
+                              - ALL
+                        volumeMounts:
+                          - name: emqx-data
+                            mountPath: /opt/emqx/data
+                          - name: storage-check-run
+                            mountPath: /run/storage-check
+          # A pod that is not ready, such as one in CrashLoopBackOff, may still be evicted.
+          # Otherwise one broken EMQX pod would block its own eviction.
+          - target:
+              kind: PodDisruptionBudget
+              name: emqx-pdb
+            patch: |-
+              - op: add
+                path: /spec/unhealthyPodEvictionPolicy
+                value: AlwaysAllow
   values:
+    # Lets the descheduler StorageHeal profile evict EMQX when its volume fails.
+    podLabels:
+      tumo-flux/storage-heal: "true"
+    # storage-check renders first, so kubectl logs and exec default to EMQX.
+    podAnnotations:
+      kubectl.kubernetes.io/default-container: emqx
+    extraVolumes:
+      - name: storage-check-run
+        emptyDir:
+          medium: Memory
+          sizeLimit: 1Mi
+    # Keeps two of the three nodes up during evictions and drains.
+    pdb:
+      enabled: true
+      maxUnavailable: 1
     resources:
       requests:
         memory: "512Mi"
