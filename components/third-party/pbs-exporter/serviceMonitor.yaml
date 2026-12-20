@@ -1,0 +1,26 @@
+# Each scrape lists every snapshot, so it runs every 2 minutes. Snapshots change
+# once a night. The label pbs names the server.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: pbs-exporter
+  namespace: monitor
+  labels:
+    app.kubernetes.io/name: pbs-exporter
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pbs-exporter
+  endpoints:
+    - port: pve
+      interval: 2m
+      scrapeTimeout: 1m
+      relabelings:
+        - targetLabel: pbs
+          replacement: pve
+    - port: synology
+      interval: 2m
+      scrapeTimeout: 1m
+      relabelings:
+        - targetLabel: pbs
+          replacement: pbs-synology-ds1525
