@@ -98,14 +98,14 @@ spec:
       metrics:
         serviceMonitor:
           enabled: true
-      # Peak use over 7 days was 135m CPU and 208Mi, and the liveness probe runs cscli for about 70Mi more.
+      # Peak use over 7 days was 135m CPU over one minute and 208Mi, and the liveness probe runs cscli for about 70Mi more.
       resources:
         limits:
           cpu: 200m
-          memory: 320Mi
+          memory: 384Mi
         requests:
           cpu: 200m
-          memory: 320Mi
+          memory: 384Mi
     agent:
       isDeployment: true
       replicas: 1
@@ -124,7 +124,7 @@ spec:
       metrics:
         serviceMonitor:
           enabled: true
-      # Peak use over 7 days was 154m CPU and 104Mi.
+      # Peak use over 7 days was 154m CPU over one minute and 104Mi.
       resources:
         limits:
           cpu: 200m
