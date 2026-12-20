@@ -81,6 +81,9 @@ spec:
                 - "10.0.0.0/8"
                 - "172.16.0.0/12"
     lapi:
+      # Lets the descheduler StorageHeal profile evict LAPI when its volume fails.
+      podLabels:
+        tumo-flux/storage-heal: "true"
       env:
       - name: BOUNCER_KEY_traefik
         valueFrom:

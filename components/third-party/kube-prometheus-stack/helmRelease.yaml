@@ -35,6 +35,52 @@ spec:
               resources:
                 requests:
                   storage: 50Gi # default 50Gi
+        # Lets the descheduler StorageHeal profile evict Prometheus when its volume fails.
+        podMetadata:
+          labels:
+            tumo-flux/storage-heal: "true"
+        # Prometheus keeps answering its probes when its volume fails, and its image has no shell.
+        # This sidecar writes to the volume, so a failing volume ends in CrashLoopBackOff.
+        containers:
+          - name: storage-check
+            image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+            command:
+              - sh
+              - -c
+              - |
+                trap "exit 0" TERM
+                sleep 2147483647 &
+                wait
+            livenessProbe:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - dd if=/dev/zero of=/prometheus/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /prometheus/.liveness
+              initialDelaySeconds: 30
+              periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 3
+            resources:
+              requests:
+                cpu: 20m
+                memory: 16Mi
+              limits:
+                cpu: 20m
+                memory: 16Mi
+            securityContext:
+              runAsUser: 1000
+              runAsGroup: 2000
+              runAsNonRoot: true
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: prometheus-prometheus-operator-prometheus-db
+                mountPath: /prometheus
+                subPath: prometheus-db
         additionalScrapeConfigs:
           - job_name: 'kubernetes-pods'
             kubernetes_sd_configs:
@@ -73,6 +119,52 @@ spec:
               resources:
                 requests:
                   storage: 512Mi # default 50Gi
+        # Lets the descheduler StorageHeal profile evict Alertmanager when its volume fails.
+        podMetadata:
+          labels:
+            tumo-flux/storage-heal: "true"
+        # Alertmanager keeps answering its probes when its volume fails, and its image has no shell.
+        # This sidecar writes to the volume, so a failing volume ends in CrashLoopBackOff.
+        containers:
+          - name: storage-check
+            image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+            command:
+              - sh
+              - -c
+              - |
+                trap "exit 0" TERM
+                sleep 2147483647 &
+                wait
+            livenessProbe:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - dd if=/dev/zero of=/alertmanager/.liveness bs=512 count=1 conv=fsync 2>/dev/null && rm -f /alertmanager/.liveness
+              initialDelaySeconds: 30
+              periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 3
+            resources:
+              requests:
+                cpu: 20m
+                memory: 16Mi
+              limits:
+                cpu: 20m
+                memory: 16Mi
+            securityContext:
+              runAsUser: 1000
+              runAsGroup: 2000
+              runAsNonRoot: true
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            volumeMounts:
+              - name: alertmanager-prometheus-operator-alertmanager-db
+                mountPath: /alertmanager
+                subPath: alertmanager-db
         resources:
           requests:
             cpu: "100m"

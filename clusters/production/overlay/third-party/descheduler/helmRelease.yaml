@@ -48,3 +48,25 @@ spec:
             deschedule:
               enabled:
                 - "RemovePodsHavingTooManyRestarts"
+        # Pods with a liveness probe that writes to their volume crash loop when the volume fails.
+        # Evicting them after three restarts gets a fresh mount sooner than CrashLoopHeal.
+        - name: StorageHeal
+          pluginConfig:
+          - name: "DefaultEvictor"
+            args:
+              podProtections:
+                defaultDisabled:
+                  - "PodsWithLocalStorage"
+          - name: "RemovePodsHavingTooManyRestarts"
+            args:
+              podRestartThreshold: 3
+              includingInitContainers: true
+              states:
+                - "CrashLoopBackOff"
+              labelSelector:
+                matchLabels:
+                  tumo-flux/storage-heal: "true"
+          plugins:
+            deschedule:
+              enabled:
+                - "RemovePodsHavingTooManyRestarts"

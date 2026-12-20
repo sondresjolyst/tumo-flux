@@ -37,6 +37,9 @@ spec:
               period: 24h
     singleBinary:
       replicas: 1
+      # Lets the descheduler StorageHeal profile evict Loki when its volume fails.
+      podLabels:
+        tumo-flux/storage-heal: "true"
       resources:
         requests:
           cpu: "100m"

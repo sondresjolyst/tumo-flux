@@ -17,7 +17,44 @@ spec:
   install:
     remediation:
       retries: 3
+  # The chart hardcodes the probes. /status answers even when the data volume fails,
+  # so liveness also writes to the volume. A failing volume then ends in CrashLoopBackOff,
+  # which the descheduler heals.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: StatefulSet
+              name: emqx
+            patch: |-
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: emqx
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: emqx
+                        livenessProbe:
+                          httpGet: null
+                          exec:
+                            command:
+                              - sh
+                              - -c
+                              - >-
+                                dd if=/dev/zero of=/opt/emqx/data/.liveness bs=512 count=1 conv=fsync 2>/dev/null
+                                && rm -f /opt/emqx/data/.liveness
+                                && curl -fsS -o /dev/null --max-time 5 http://localhost:18083/status
+                          initialDelaySeconds: 60
+                          periodSeconds: 30
+                          timeoutSeconds: 10
+                          failureThreshold: 3
+                          successThreshold: 1
   values:
+    # Lets the descheduler StorageHeal profile evict EMQX when its volume fails.
+    podLabels:
+      tumo-flux/storage-heal: "true"
     resources:
       requests:
         memory: "512Mi"
