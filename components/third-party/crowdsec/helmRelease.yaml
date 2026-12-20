@@ -19,9 +19,9 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
-  # The chart hardcodes the LAPI probes. /health answers even when a volume fails,
-  # so liveness writes to the data and config volumes and opens the database instead.
-  # A failing volume then ends in CrashLoopBackOff, which the descheduler heals.
+  # /health answers even when a LAPI volume fails, and the chart takes no extra containers.
+  # This sidecar writes to the data and config volumes, so a failing volume ends in
+  # CrashLoopBackOff, which the descheduler heals.
   postRenderers:
     - kustomize:
         patches:
@@ -37,21 +37,55 @@ spec:
                 template:
                   spec:
                     containers:
-                      - name: crowdsec-lapi
+                      - name: storage-check
+                        image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+                        # Writes one block to the volume every 30 seconds and touches a heartbeat on success.
+                        # A stuck write holds up the loop, so at most one write hangs and the heartbeat ages.
+                        command:
+                          - sh
+                          - -c
+                          - |
+                            trap "exit 0" TERM
+                            while true; do
+                              (timeout 20 dd if=/dev/zero of=/var/lib/crowdsec/data/.liveness bs=4096 count=1 oflag=direct conv=notrunc status=none 2>&1 && timeout 20 dd if=/dev/zero of=/etc/crowdsec_data/.liveness bs=4096 count=1 oflag=direct conv=notrunc status=none 2>&1 && touch /run/storage-check/heartbeat || echo "storage-check: write failed") &
+                              wait
+                              sleep 30 &
+                              wait
+                            done
                         livenessProbe:
-                          httpGet: null
                           exec:
                             command:
                               - sh
                               - -c
-                              - >-
-                                timeout 20 dd if=/dev/zero of=/var/lib/crowdsec/data/.liveness bs=4096 count=1 oflag=direct conv=notrunc 2>/dev/null
-                                && timeout 20 dd if=/dev/zero of=/etc/crowdsec_data/.liveness bs=4096 count=1 oflag=direct conv=notrunc 2>/dev/null
-                                && cscli machines list -o raw >/dev/null
+                              - find /run/storage-check/heartbeat -mmin -2 | grep -q .
+                          initialDelaySeconds: 30
                           periodSeconds: 30
-                          timeoutSeconds: 45
-                          failureThreshold: 3
-                          successThreshold: 1
+                          timeoutSeconds: 5
+                          failureThreshold: 2
+                        resources:
+                          requests:
+                            cpu: 20m
+                            memory: 16Mi
+                          limits:
+                            cpu: 20m
+                            memory: 16Mi
+                        securityContext:
+                          runAsUser: 0
+                          runAsGroup: 0
+                          runAsNonRoot: false
+                          allowPrivilegeEscalation: false
+                          readOnlyRootFilesystem: true
+                          capabilities:
+                            drop:
+                              - ALL
+                        volumeMounts:
+                          - name: crowdsec-db
+                            mountPath: /var/lib/crowdsec/data
+                            subPath: crowdsec
+                          - name: crowdsec-config
+                            mountPath: /etc/crowdsec_data
+                          - name: storage-check-run
+                            mountPath: /run/storage-check
   values:
     container_runtime: containerd
     config:
@@ -82,6 +116,11 @@ spec:
       # Lets the descheduler StorageHeal profile evict LAPI when its volume fails.
       podLabels:
         tumo-flux/storage-heal: "true"
+      extraVolumes:
+        - name: storage-check-run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
       env:
       - name: BOUNCER_KEY_traefik
         valueFrom:
@@ -96,14 +135,14 @@ spec:
       metrics:
         serviceMonitor:
           enabled: true
-      # Peak use over 7 days was 135m CPU over one minute and 208Mi, and the liveness probe runs cscli for about 70Mi more.
+      # Peak use over 7 days was 135m CPU over one minute and 208Mi.
       resources:
         limits:
           cpu: 200m
-          memory: 384Mi
+          memory: 256Mi
         requests:
           cpu: 200m
-          memory: 384Mi
+          memory: 256Mi
     agent:
       isDeployment: true
       replicas: 1

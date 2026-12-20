@@ -39,28 +39,39 @@ spec:
         podMetadata:
           labels:
             tumo-flux/storage-heal: "true"
+        volumes:
+          - name: storage-check-run
+            emptyDir:
+              medium: Memory
+              sizeLimit: 1Mi
         # Prometheus keeps answering its probes when its volume fails, and its image has no shell.
         # This sidecar writes to the volume, so a failing volume ends in CrashLoopBackOff.
         containers:
           - name: storage-check
             image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+            # Writes one block to the volume every 30 seconds and touches a heartbeat on success.
+            # A stuck write holds up the loop, so at most one write hangs and the heartbeat ages.
             command:
               - sh
               - -c
               - |
                 trap "exit 0" TERM
-                sleep 2147483647 &
-                wait
+                while true; do
+                  (timeout 20 dd if=/dev/zero of=/prometheus/.liveness bs=4096 count=1 oflag=direct conv=notrunc status=none 2>&1 && touch /run/storage-check/heartbeat || echo "storage-check: write failed") &
+                  wait
+                  sleep 30 &
+                  wait
+                done
             livenessProbe:
               exec:
                 command:
                   - sh
                   - -c
-                  - timeout 20 dd if=/dev/zero of=/prometheus/.liveness bs=4096 count=1 oflag=direct conv=notrunc 2>/dev/null
+                  - find /run/storage-check/heartbeat -mmin -2 | grep -q .
               initialDelaySeconds: 30
               periodSeconds: 30
-              timeoutSeconds: 30
-              failureThreshold: 3
+              timeoutSeconds: 5
+              failureThreshold: 2
             resources:
               requests:
                 cpu: 20m
@@ -81,6 +92,8 @@ spec:
               - name: prometheus-prometheus-operator-prometheus-db
                 mountPath: /prometheus
                 subPath: prometheus-db
+              - name: storage-check-run
+                mountPath: /run/storage-check
         additionalScrapeConfigs:
           - job_name: 'kubernetes-pods'
             kubernetes_sd_configs:
@@ -123,28 +136,39 @@ spec:
         podMetadata:
           labels:
             tumo-flux/storage-heal: "true"
+        volumes:
+          - name: storage-check-run
+            emptyDir:
+              medium: Memory
+              sizeLimit: 1Mi
         # Alertmanager keeps answering its probes when its volume fails, and its image has no shell.
         # This sidecar writes to the volume, so a failing volume ends in CrashLoopBackOff.
         containers:
           - name: storage-check
             image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+            # Writes one block to the volume every 30 seconds and touches a heartbeat on success.
+            # A stuck write holds up the loop, so at most one write hangs and the heartbeat ages.
             command:
               - sh
               - -c
               - |
                 trap "exit 0" TERM
-                sleep 2147483647 &
-                wait
+                while true; do
+                  (timeout 20 dd if=/dev/zero of=/alertmanager/.liveness bs=4096 count=1 oflag=direct conv=notrunc status=none 2>&1 && touch /run/storage-check/heartbeat || echo "storage-check: write failed") &
+                  wait
+                  sleep 30 &
+                  wait
+                done
             livenessProbe:
               exec:
                 command:
                   - sh
                   - -c
-                  - timeout 20 dd if=/dev/zero of=/alertmanager/.liveness bs=4096 count=1 oflag=direct conv=notrunc 2>/dev/null
+                  - find /run/storage-check/heartbeat -mmin -2 | grep -q .
               initialDelaySeconds: 30
               periodSeconds: 30
-              timeoutSeconds: 30
-              failureThreshold: 3
+              timeoutSeconds: 5
+              failureThreshold: 2
             resources:
               requests:
                 cpu: 20m
@@ -165,6 +189,8 @@ spec:
               - name: alertmanager-prometheus-operator-alertmanager-db
                 mountPath: /alertmanager
                 subPath: alertmanager-db
+              - name: storage-check-run
+                mountPath: /run/storage-check
         resources:
           requests:
             cpu: "100m"
