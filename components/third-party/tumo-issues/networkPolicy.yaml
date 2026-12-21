@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: tumo-issues-api-egress
-  namespace: tumo-issues
+  namespace: tumo-issues-prod
 spec:
   # The API holds GitHub tokens. Only DNS, Postgres and the public internet, where GitHub is, are reachable.
   podSelector:

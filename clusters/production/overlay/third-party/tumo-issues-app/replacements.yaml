@@ -3,12 +3,12 @@
 - source:
     kind: HelmRelease
     name: tumo-issues-app
-    namespace: tumo-issues
+    namespace: tumo-issues-prod
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
     - select:
         kind: HelmRelease
         name: tumo-issues-app
-        namespace: tumo-issues
+        namespace: tumo-issues-prod
       fieldPaths:
         - spec.values.ingress.tls.0.hosts.0
