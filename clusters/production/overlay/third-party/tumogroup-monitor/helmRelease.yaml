@@ -62,3 +62,44 @@ spec:
           secretKeyRef:
             key: GITHUB_PRIVATE_KEY
             name: tumogroup-monitor-job
+    renovate:
+      enabled: true
+      # Set to false after the first dry-run job succeeds and the si-renovate-config workflow is removed.
+      suspend: true
+      image: ghcr.io/renovatebot/renovate:45.44.0@sha256:6bc7bcac5334357e4d152e90f49ea88e0a06ae93717a800a4a133693f6de7586
+      schedules:
+        - "30 21-23 * * 0"
+        - "30 22 * * 1-6"
+      timeZone: Europe/Oslo
+      resources:
+        requests:
+          memory: "2Gi"
+          cpu: "500m"
+          ephemeral-storage: "8Gi"
+        limits:
+          memory: "4Gi"
+          cpu: "2"
+          ephemeral-storage: "8Gi"
+      tokenEnv:
+        - name: RENOVATE_GITHUB_CLIENT_ID
+          secretKeyRef:
+            key: RENOVATE_GITHUB_CLIENT_ID
+            name: tumogroup-monitor-renovate
+        - name: RENOVATE_GITHUB_PRIVATE_KEY
+          secretKeyRef:
+            key: RENOVATE_GITHUB_PRIVATE_KEY
+            name: tumogroup-monitor-renovate
+      ingestEnv:
+        - name: DATABASE_URL
+          secretKeyRef:
+            key: DATABASE_URL
+            name: tumogroup-monitor-job
+      config:
+        platform: github
+        autodiscover: true
+        onboarding: false
+        requireConfig: required
+        gitAuthor: "sjolyst-innovation-renovate[bot] <351025468+sjolyst-innovation-renovate[bot]@users.noreply.github.com>"
+      grafana:
+        url: https://grafana.prod.tumogroup.com
+        lokiDatasourceUid: P8E80F9AEF21F6940
