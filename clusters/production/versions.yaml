@@ -19,7 +19,7 @@ data:
   GARGE_APP_VERSION: 0.1.74 # https://artifacthub.io/packages/helm/garge/garge-app
   GARGE_OPERATOR_VERSION: 0.1.48 # https://artifacthub.io/packages/helm/garge/garge-operator
   NSTUNING_API_VERSION: 0.1.38 # https://artifacthub.io/packages/helm/tumogroup/nstuning-api
-  NSTUNING_APP_VERSION: 0.1.38 # https://artifacthub.io/packages/helm/tumogroup/nstuning-app
+  NSTUNING_APP_VERSION: 0.1.39 # https://artifacthub.io/packages/helm/tumogroup/nstuning-app
   ALTINNENDATA_API_VERSION: 0.1.49 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-api
   ALTINNENDATA_APP_VERSION: 0.1.51 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-app
   PYTTOGPANNE_API_VERSION: 0.1.19 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-api
