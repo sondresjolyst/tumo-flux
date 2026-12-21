@@ -1,0 +1,39 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tumo-issues-app
+  namespace: tumo-issues
+spec:
+  chart:
+    spec:
+      chart: tumo-issues-app
+      version: ${TUMO_ISSUES_APP_VERSION} # Set in postBuild production
+  values:
+    env:
+      - name: NEXTAUTH_SECRET
+        secretKeyRef:
+          key: NEXTAUTH_SECRET
+          name: tumo-issues-app-secrets
+      - name: NEXTAUTH_URL
+        secretKeyRef:
+          key: NEXTAUTH_URL
+          name: tumo-issues-app-secrets
+      - name: TUMO_ISSUES_API_JWT_SECRET
+        secretKeyRef:
+          key: TUMO_ISSUES_API_JWT_SECRET
+          name: tumo-issues-app-secrets
+    ingress:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      hosts:
+        - host: issues.prod.tumogroup.com
+          paths:
+            - path: /
+              pathType: Prefix
+      tls:
+        - secretName: tumo-issues-app-tls
+          hosts:
+            # Copied from hosts[0].host by replacements.yaml.
+            - set-by-replacement

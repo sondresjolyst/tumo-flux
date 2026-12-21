@@ -118,4 +118,7 @@ spec:
       namespace: treeclicker-prod
     - kind: HelmRelease
       name: "*"
+      namespace: tumo-issues
+    - kind: HelmRelease
+      name: "*"
       namespace: tumogroup-monitor-prod

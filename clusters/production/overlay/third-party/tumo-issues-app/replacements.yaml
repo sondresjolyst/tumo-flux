@@ -1,0 +1,14 @@
+# The ingress host is written once, in hosts[0].host of helmRelease.yaml.
+# These replacements copy it to every place that has to match.
+- source:
+    kind: HelmRelease
+    name: tumo-issues-app
+    namespace: tumo-issues
+    fieldPath: spec.values.ingress.hosts.0.host
+  targets:
+    - select:
+        kind: HelmRelease
+        name: tumo-issues-app
+        namespace: tumo-issues
+      fieldPaths:
+        - spec.values.ingress.tls.0.hosts.0
