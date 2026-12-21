@@ -18,7 +18,8 @@
       "customType": "regex",
       "description": "Container images pinned by tag and digest in HelmRelease values",
       "managerFilePatterns": [
-        "/^components/.+\\.ya?ml$/"
+        "/^components/.+\\.ya?ml$/",
+        "/^clusters/production/overlay/.+\\.ya?ml$/"
       ],
       "matchStrings": [
         "image: (?<depName>[a-z0-9.-]+/[a-z0-9./_-]+):(?<currentValue>[A-Za-z0-9._-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
