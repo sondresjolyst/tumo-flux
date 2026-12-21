@@ -1,0 +1,78 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tumo-issues-api
+  namespace: tumo-issues
+spec:
+  chart:
+    spec:
+      chart: tumo-issues-api
+      version: ${TUMO_ISSUES_API_VERSION} # Set in postBuild production
+  values:
+    env:
+      - name: CONNECTIONSTRINGS__DEFAULTCONNECTION
+        secretKeyRef:
+          key: CONNECTIONSTRINGS__DEFAULTCONNECTION
+          name: tumo-issues-api-secrets
+      - name: JWT__KEY
+        secretKeyRef:
+          key: JWT__KEY
+          name: tumo-issues-api-secrets
+      - name: JWT__ISSUER
+        secretKeyRef:
+          key: JWT__ISSUER
+          name: tumo-issues-api-secrets
+      - name: GITHUB__CLIENTID
+        secretKeyRef:
+          key: GITHUB__CLIENTID
+          name: tumo-issues-api-secrets
+      - name: GITHUB__CLIENTSECRET
+        secretKeyRef:
+          key: GITHUB__CLIENTSECRET
+          name: tumo-issues-api-secrets
+      - name: GITHUB__ALLOWEDUSERIDS__0
+        secretKeyRef:
+          key: GITHUB__ALLOWEDUSERIDS__0
+          name: tumo-issues-api-secrets
+      - name: GITHUB__APPID
+        secretKeyRef:
+          key: GITHUB__APPID
+          name: tumo-issues-api-secrets
+      - name: GITHUB__PRIVATEKEY
+        secretKeyRef:
+          key: GITHUB__PRIVATEKEY
+          name: tumo-issues-api-secrets
+      - name: GITHUB__WEBHOOKSECRET
+        secretKeyRef:
+          key: GITHUB__WEBHOOKSECRET
+          name: tumo-issues-api-secrets
+      - name: CORS__ALLOWEDORIGINS__0
+        secretKeyRef:
+          key: CORS__ALLOWEDORIGINS__0
+          name: tumo-issues-api-secrets
+      - name: DATAPROTECTION__CERTIFICATEBASE64
+        secretKeyRef:
+          key: DATAPROTECTION__CERTIFICATEBASE64
+          name: tumo-issues-api-secrets
+      - name: DATAPROTECTION__CERTIFICATEPASSWORD
+        secretKeyRef:
+          key: DATAPROTECTION__CERTIFICATEPASSWORD
+          name: tumo-issues-api-secrets
+    podLabels:
+      logformat: serilog
+    ingress:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      hosts:
+        # The GitHub webhook route is anonymous by design, the API checks the signature itself.
+        - host: issues-api.prod.tumogroup.com
+          paths:
+            - path: /
+              pathType: Prefix
+      tls:
+        - secretName: tumo-issues-api-tls
+          hosts:
+            # Copied from hosts[0].host by replacements.yaml.
+            - set-by-replacement

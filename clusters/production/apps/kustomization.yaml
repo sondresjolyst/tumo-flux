@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - ../../../components/third-party/tumogroup
   - ../../../components/third-party/tumogroup-monitor
+  - ../../../components/third-party/tumo-issues
   - ../../../components/third-party/bobby-api
   - ../../../components/third-party/emqx
   - ../../../components/third-party/garge
@@ -33,6 +34,8 @@ resources:
   - ../overlay/third-party/traefik/routes
 patches:
   - path: ../overlay/third-party/tumogroup-monitor/helmRelease.yaml
+  - path: ../overlay/third-party/tumo-issues-api/helmRelease.yaml
+  - path: ../overlay/third-party/tumo-issues-app/helmRelease.yaml
   - path: ../overlay/third-party/bobby-api/helmRelease.yaml
   - path: ../overlay/third-party/emqx/helmRelease.yaml
   # Apps with a dev and a prod release get one patch for both, then one per namespace with what differs.
@@ -175,3 +178,5 @@ replacements:
   - path: ../overlay/third-party/pyttogpanne-app/replacements.yaml
   - path: ../overlay/third-party/sjolystinnovation-app/replacements.yaml
   - path: ../overlay/third-party/treeclicker-api/replacements.yaml
+  - path: ../overlay/third-party/tumo-issues-api/replacements.yaml
+  - path: ../overlay/third-party/tumo-issues-app/replacements.yaml

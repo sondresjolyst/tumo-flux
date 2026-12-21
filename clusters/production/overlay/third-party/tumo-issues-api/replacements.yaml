@@ -1,0 +1,35 @@
+# The ingress host is written once, in hosts[0].host of helmRelease.yaml.
+# These replacements copy it, and the TLS secret name, to every place that has to match.
+- source:
+    kind: HelmRelease
+    name: tumo-issues-api
+    namespace: tumo-issues
+    fieldPath: spec.values.ingress.hosts.0.host
+  targets:
+    - select:
+        kind: HelmRelease
+        name: tumo-issues-api
+        namespace: tumo-issues
+      fieldPaths:
+        - spec.values.ingress.tls.0.hosts.0
+    - select:
+        kind: IngressRoute
+        name: tumo-issues-api-health
+        namespace: tumo-issues
+      fieldPaths:
+        - spec.routes.0.match
+      options:
+        delimiter: "`"
+        index: 1
+- source:
+    kind: HelmRelease
+    name: tumo-issues-api
+    namespace: tumo-issues
+    fieldPath: spec.values.ingress.tls.0.secretName
+  targets:
+    - select:
+        kind: IngressRoute
+        name: tumo-issues-api-health
+        namespace: tumo-issues
+      fieldPaths:
+        - spec.tls.secretName
