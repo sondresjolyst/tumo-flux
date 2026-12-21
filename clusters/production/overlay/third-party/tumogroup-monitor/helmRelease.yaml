@@ -75,9 +75,11 @@ spec:
         requests:
           memory: "2Gi"
           cpu: "500m"
+          ephemeral-storage: "8Gi"
         limits:
           memory: "4Gi"
           cpu: "2"
+          ephemeral-storage: "8Gi"
       tokenEnv:
         - name: RENOVATE_GITHUB_CLIENT_ID
           secretKeyRef:
