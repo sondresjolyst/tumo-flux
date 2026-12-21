@@ -9,7 +9,7 @@ data:
   TUMO_ENVIRONMENT: prod # prod
   ARC_VERSION: 0.15.1 # https://artifacthub.io/packages/helm/runner-scale-set-controller/gha-runner-scale-set-controller
   CALICO_VERSION: 3.33.1 # https://artifacthub.io/packages/helm/projectcalico/tigera-operator max-minor-step=2
-  BOBBY_API_VERSION: 1.0.1 # https://artifacthub.io/packages/helm/tumogroup/bobby-api
+  BOBBY_API_VERSION: 1.0.2 # https://artifacthub.io/packages/helm/tumogroup/bobby-api
   CERT_MANAGER_VERSION: 1.22.0 # https://artifacthub.io/packages/helm/cert-manager/cert-manager
   DEMOCRATIC_CSI_VERSION: 0.15.1 # https://artifacthub.io/packages/helm/democratic-csi/democratic-csi
   DEMOCRATIC_CSI_DRIVER_IMAGE_TAG: v1.9.5 # https://github.com/democratic-csi/democratic-csi/releases
