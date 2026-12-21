@@ -3,19 +3,19 @@
 - source:
     kind: HelmRelease
     name: tumo-issues-api
-    namespace: tumo-issues
+    namespace: tumo-issues-prod
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
     - select:
         kind: HelmRelease
         name: tumo-issues-api
-        namespace: tumo-issues
+        namespace: tumo-issues-prod
       fieldPaths:
         - spec.values.ingress.tls.0.hosts.0
     - select:
         kind: IngressRoute
         name: tumo-issues-api-health
-        namespace: tumo-issues
+        namespace: tumo-issues-prod
       fieldPaths:
         - spec.routes.0.match
       options:
@@ -24,12 +24,12 @@
 - source:
     kind: HelmRelease
     name: tumo-issues-api
-    namespace: tumo-issues
+    namespace: tumo-issues-prod
     fieldPath: spec.values.ingress.tls.0.secretName
   targets:
     - select:
         kind: IngressRoute
         name: tumo-issues-api-health
-        namespace: tumo-issues
+        namespace: tumo-issues-prod
       fieldPaths:
         - spec.tls.secretName

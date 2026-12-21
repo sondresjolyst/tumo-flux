@@ -2,7 +2,7 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: tumo-issues-app
-  namespace: tumo-issues
+  namespace: tumo-issues-prod
 spec:
   releaseName: tumo-issues-app
   chart:
