@@ -14,8 +14,6 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  # Suspended until the first image release and the tumo-platform script have run.
-  suspend: true
   install:
     remediation:
       retries: 3
