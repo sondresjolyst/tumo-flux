@@ -79,6 +79,8 @@ spec:
                     and its logs.
           # Backup alerts from pbs-exporter.
           # The query results are the thresholds in seconds or as a share of the datastore.
+          # The stale rules skip retired guests. They are no longer backed up, and their old
+          # backups are kept. The list is in both stale rules.
           - orgId: 1
             name: backups
             folder: Platform
@@ -96,7 +98,7 @@ spec:
                     model:
                       refId: A
                       instant: true
-                      expr: time() - max by (backup_type, vm_id, vm_name) (pbs_snapshot_vm_last_timestamp{datastore="pbs-store"})
+                      expr: time() - max by (backup_type, vm_id, vm_name) (pbs_snapshot_vm_last_timestamp{datastore="pbs-store", vm_id!~"103|105|118|119|120|800"})
                   - refId: B
                     datasourceUid: __expr__
                     model:
@@ -119,7 +121,8 @@ spec:
                   summary: The newest backup of a guest on pbs-store is older than 26 hours.
                   description: >-
                     The nightly backup at 22:00 on pve did not finish for this guest. Check the
-                    backup task log on pve. If the guest was removed, remove its backup group.
+                    backup task log on pve. If the guest is retired, add its ID to the retired list in
+                    both stale rules.
               - uid: pbs-remote-stale
                 title: "Backups: stale on pbs-remote"
                 condition: B
@@ -132,7 +135,7 @@ spec:
                     model:
                       refId: A
                       instant: true
-                      expr: time() - max by (backup_type, vm_id, vm_name) (pbs_snapshot_vm_last_timestamp{datastore="pbs-remote"})
+                      expr: time() - max by (backup_type, vm_id, vm_name) (pbs_snapshot_vm_last_timestamp{datastore="pbs-remote", vm_id!~"103|105|118|119|120|800"})
                   - refId: B
                     datasourceUid: __expr__
                     model:
