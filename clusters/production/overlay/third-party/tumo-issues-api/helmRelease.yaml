@@ -58,6 +58,27 @@ spec:
         secretKeyRef:
           key: DATAPROTECTION__CERTIFICATEPASSWORD
           name: tumo-issues-api-secrets
+      - name: MCP__ISSUER
+        value: https://issues-api.prod.tumogroup.com
+      - name: MCP__RESOURCEURL
+        value: https://issues-api.prod.tumogroup.com/mcp
+      - name: MCP__ALLOWEDCLIENTHOSTS__0
+        value: claude.ai
+      - name: MCP__ALLOWEDREDIRECTURIS__0
+        value: https://claude.ai/api/mcp/auth_callback
+      # Claude Code listens on a random loopback port, the API accepts any port for these two.
+      - name: MCP__ALLOWEDREDIRECTURIS__1
+        value: http://localhost/callback
+      - name: MCP__ALLOWEDREDIRECTURIS__2
+        value: http://127.0.0.1/callback
+      - name: MCP__SIGNINGCERTIFICATE
+        secretKeyRef:
+          key: MCP__SIGNINGCERTIFICATE
+          name: tumo-issues-api-secrets
+      - name: MCP__ENCRYPTIONCERTIFICATE
+        secretKeyRef:
+          key: MCP__ENCRYPTIONCERTIFICATE
+          name: tumo-issues-api-secrets
     podLabels:
       logformat: serilog
     ingress:
