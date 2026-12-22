@@ -82,6 +82,7 @@ spec:
             // Traefik writes every request to one stream. A label with the namespace the request
             // was routed to lets a dashboard read only its own app's lines. Requests that matched
             // no route get "unrouted", and Traefik's own lines that are not requests get "traefik".
+            // The chart runs this config through Helm tpl, so the Go template is wrapped in a Helm raw string.
             stage.match {
               selector = "{namespace=\"traefik\", container=\"traefik\"}"
 
@@ -95,7 +96,7 @@ spec:
 
               stage.template {
                 source   = "backend_namespace"
-                template = "{{ if .service_namespace }}{{ .service_namespace }}{{ else if .ingress_namespace }}{{ .ingress_namespace }}{{ else if .request_host }}unrouted{{ else }}traefik{{ end }}"
+                template = "{{`{{ if .service_namespace }}{{ .service_namespace }}{{ else if .ingress_namespace }}{{ .ingress_namespace }}{{ else if .request_host }}unrouted{{ else }}traefik{{ end }}`}}"
               }
 
               stage.labels {
