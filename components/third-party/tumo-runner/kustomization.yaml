@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - ociRepo.yaml
+- helmRelease-liz-sensors.yaml
 - helmRelease-treeclicker.yaml
 - helmRelease-tumo-platform.yaml
 patches:
@@ -10,6 +11,14 @@ patches:
     target:
       kind: HelmRelease
       namespace: arc-runners
+  # The release builds four firmware types, so liz-sensors runs two at a time.
+  - target:
+      kind: HelmRelease
+      name: liz-sensors-tumo-runner
+    patch: |-
+      - op: replace
+        path: /spec/values/maxRunners
+        value: 2
   # Lint jobs are light, so tumo-platform runs two at a time. This comes after the shared values so it wins.
   - target:
       kind: HelmRelease
