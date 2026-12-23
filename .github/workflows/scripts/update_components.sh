@@ -115,6 +115,12 @@ function oci_tag_exists() {
     [[ "${status}" == 200 ]]
 }
 
+# Succeed when version $1 sorts after version $2. A leading v is ignored.
+function is_newer() {
+    local a="${1#v}" b="${2#v}"
+    [[ "${a}" != "${b}" && "$(printf '%s\n%s\n' "${a}" "${b}" | sort -V | tail -n 1)" == "${a}" ]]
+}
+
 function get_version() {
     local push=false
     git config --global user.name 'github-actions[bot]'
@@ -175,6 +181,14 @@ function get_version() {
             # metacharacters must never reach it.
             if ! [[ "${newest}" =~ ^[A-Za-z0-9][A-Za-z0-9._/+-]*$ ]]; then
                 printf "Skipping %s - unexpected version string: %s\n" "${package_name}" "${newest}"
+                continue
+            fi
+
+            # ArtifactHub and GitHub can still report an older version for a while after a release,
+            # so a lookup only ever moves a version forward.
+            if [[ "${SOURCE_CLUSTER}" == "${DESTINATION_CLUSTER}" && "${current}" && "${newest}" ]] &&
+                ! is_newer "${newest}" "${current}"; then
+                printf "No new version available for %s - Current %s, found %s\n" "${package_name}" "${current}" "${newest}"
                 continue
             fi
 
