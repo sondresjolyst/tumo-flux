@@ -29,7 +29,7 @@ data:
   TUMOGROUP_MONITOR_VERSION: 0.2.1 # https://artifacthub.io/packages/helm/tumogroup/tumogroup-monitor
   TUMO_ISSUES_API_VERSION: 0.1.7 # https://artifacthub.io/packages/helm/tumogroup/tumo-issues-api
   TUMO_ISSUES_APP_VERSION: 0.1.10 # https://artifacthub.io/packages/helm/tumogroup/tumo-issues-app
-  BLOBBY_VOLLEY_TOURNAMENT_VERSION: 0.1.12 # https://artifacthub.io/packages/helm/tumogroup/blobby-volley-tournament
+  BLOBBY_VOLLEY_TOURNAMENT_VERSION: 0.1.13 # https://artifacthub.io/packages/helm/tumogroup/blobby-volley-tournament
   BLOBBY_SERVER_VERSION: 0.2.4 # https://artifacthub.io/packages/helm/tumogroup/blobby-server
   GRAFANA_VERSION: 15.5.4 # https://artifacthub.io/packages/helm/grafana-community/grafana
   HOME_ASSISTANT_VERSION_ET: 2.15.3 # https://artifacthub.io/packages/helm/alekc/home-assistant
