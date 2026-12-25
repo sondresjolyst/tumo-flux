@@ -15,12 +15,12 @@ data:
   DEMOCRATIC_CSI_DRIVER_IMAGE_TAG: v1.9.5 # https://github.com/democratic-csi/democratic-csi/releases
   DESCHEDULER_VERSION: 0.37.0 # https://artifacthub.io/packages/helm/descheduler/descheduler
   EMQX_VERSION: 5.8.9 # https://artifacthub.io/packages/helm/emqx-operator/emqx
-  GARGE_API_VERSION: 0.1.87 # https://artifacthub.io/packages/helm/garge/garge-api
-  GARGE_APP_VERSION: 0.1.80 # https://artifacthub.io/packages/helm/garge/garge-app
+  GARGE_API_VERSION: 0.1.89 # https://artifacthub.io/packages/helm/garge/garge-api
+  GARGE_APP_VERSION: 0.1.81 # https://artifacthub.io/packages/helm/garge/garge-app
   GARGE_OPERATOR_VERSION: 0.1.49 # https://artifacthub.io/packages/helm/garge/garge-operator
   NSTUNING_API_VERSION: 0.1.40 # https://artifacthub.io/packages/helm/tumogroup/nstuning-api
   NSTUNING_APP_VERSION: 0.1.41 # https://artifacthub.io/packages/helm/tumogroup/nstuning-app
-  ALTINNENDATA_API_VERSION: 0.1.55 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-api
+  ALTINNENDATA_API_VERSION: 0.1.56 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-api
   ALTINNENDATA_APP_VERSION: 0.1.54 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-app
   PYTTOGPANNE_API_VERSION: 0.1.22 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-api
   PYTTOGPANNE_APP_VERSION: 0.1.20 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-app
@@ -43,6 +43,6 @@ data:
   LOKI_VERSION: 22.6.1 # https://artifacthub.io/packages/helm/grafana-community/loki
   PROMETHEUS_VERSION: 96.9.5 # https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack
   ALLOY_VERSION: 1.17.0 # https://artifacthub.io/packages/helm/grafana/alloy
-  TRAEFIK_VERSION: 43.3.1 # https://artifacthub.io/packages/helm/traefik/traefik
+  TRAEFIK_VERSION: 43.4.0 # https://artifacthub.io/packages/helm/traefik/traefik
   CROWDSEC_VERSION: 0.24.3 # https://artifacthub.io/packages/helm/crowdsec/crowdsec
   CROWDSEC_BOUNCER_PLUGIN_VERSION: v1.8.5 # https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/releases
