@@ -61,7 +61,7 @@ spec:
           - name: runner
             # The stock runner image plus a C toolchain, built from sondresjolyst/tumo-runner-image.
             # Renovate bumps the tag and digest together.
-            image: ghcr.io/sondresjolyst/tumo-runner:2.339.1@sha256:0bebdc102ad35fc91442fc1230960f5b1caca24d09d1602f3899a4697c7b3f73
+            image: ghcr.io/sondresjolyst/tumo-runner:2.339.1@sha256:150a1ea789ac0833c8e2c8ca999eb229393f1ee11d9e8ea9d7df2c7f06468966
             # The Android Gradle plugin fails when ANDROID_HOME does not exist, so the cache folders are made first.
             command: ["/bin/sh", "-c"]
             args:
