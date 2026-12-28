@@ -107,6 +107,14 @@ spec:
               reason: cluster pod network
               cidr:
                 - "192.169.0.0/16"
+          # Temporary. Remove once the app requests images with a .webp extension.
+          pyttogpanne-content-images-whitelist.yaml: |
+            name: tumo/pyttogpanne-content-images
+            description: Pyttogpanne app image prefetch is not crawling
+            whitelist:
+              reason: pyttogpanne app image prefetch
+              expression:
+                - evt.Meta.http_verb == 'GET' && evt.Meta.http_path startsWith '/api/content-images/' && evt.Meta.target_fqdn startsWith 'pyttogpanne-api.'
       simulation.yaml: |
         simulation: false
       config.yaml.local: |
