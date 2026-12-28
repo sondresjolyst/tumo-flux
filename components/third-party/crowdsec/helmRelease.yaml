@@ -108,13 +108,15 @@ spec:
               cidr:
                 - "192.169.0.0/16"
           # Temporary. Remove once the app requests images with a .webp extension.
-          pyttogpanne-content-images-whitelist.yaml: |
+          # Marks extensionless image requests as static so only the crawl scenario skips them.
+          # Parsers in a stage run in file name order, so this name must sort after http-logs.yaml.
+          pyttogpanne-content-images.yaml: |
             name: tumo/pyttogpanne-content-images
-            description: Pyttogpanne app image prefetch is not crawling
-            whitelist:
-              reason: pyttogpanne app image prefetch
-              expression:
-                - evt.Meta.http_verb == 'GET' && evt.Meta.http_path startsWith '/api/content-images/' && evt.Meta.target_fqdn startsWith 'pyttogpanne-api.'
+            description: Count Pyttogpanne content image requests as static resources
+            filter: "evt.Meta.service == 'http' && evt.Meta.http_verb == 'GET' && evt.Meta.http_status in ['200', '304'] && evt.Meta.target_fqdn in ['pyttogpanne-api.prod.tumogroup.com', 'pyttogpanne-api-dev.prod.tumogroup.com'] && evt.Meta.http_path matches '^/api/content-images/[0-9a-f]{32}([?]w=[0-9]+)?$'"
+            statics:
+              - parsed: static_ressource
+                value: "true"
       simulation.yaml: |
         simulation: false
       config.yaml.local: |
