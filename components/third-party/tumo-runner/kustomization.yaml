@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
 - ociRepo.yaml
 - helmRelease-liz-sensors.yaml
+- helmRelease-pyttogpanne-mobile.yaml
 - helmRelease-treeclicker.yaml
 - helmRelease-tumo-platform.yaml
 patches:
