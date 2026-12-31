@@ -15,13 +15,13 @@ data:
   DEMOCRATIC_CSI_DRIVER_IMAGE_TAG: v1.9.5 # https://github.com/democratic-csi/democratic-csi/releases
   DESCHEDULER_VERSION: 0.37.0 # https://artifacthub.io/packages/helm/descheduler/descheduler
   EMQX_VERSION: 5.8.9 # https://artifacthub.io/packages/helm/emqx-operator/emqx
-  GARGE_API_VERSION: 0.1.90 # https://artifacthub.io/packages/helm/garge/garge-api
+  GARGE_API_VERSION: 0.1.91 # https://artifacthub.io/packages/helm/garge/garge-api
   GARGE_APP_VERSION: 0.1.82 # https://artifacthub.io/packages/helm/garge/garge-app
   GARGE_OPERATOR_VERSION: 0.1.50 # https://artifacthub.io/packages/helm/garge/garge-operator
   NSTUNING_API_VERSION: 0.1.42 # https://artifacthub.io/packages/helm/tumogroup/nstuning-api
   NSTUNING_APP_VERSION: 0.1.42 # https://artifacthub.io/packages/helm/tumogroup/nstuning-app
   ALTINNENDATA_API_VERSION: 0.1.60 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-api
-  ALTINNENDATA_APP_VERSION: 0.1.56 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-app
+  ALTINNENDATA_APP_VERSION: 0.1.57 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-app
   PYTTOGPANNE_API_VERSION: 0.1.24 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-api
   PYTTOGPANNE_APP_VERSION: 0.1.21 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-app
   TREECLICKER_API_VERSION: 0.1.4 # https://artifacthub.io/packages/helm/tumogroup/treeclicker-api
