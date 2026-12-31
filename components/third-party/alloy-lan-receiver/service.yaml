@@ -1,0 +1,20 @@
+# Local keeps the sender address, so the NetworkPolicy can admit only the two Postgres containers.
+apiVersion: v1
+kind: Service
+metadata:
+  name: alloy-lan-receiver
+  namespace: monitor
+  labels:
+    app.kubernetes.io/name: alloy-lan-receiver
+  annotations:
+    metallb.universe.tf/loadBalancerIPs: 192.168.1.195
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: alloy-lan-receiver
+  ports:
+    - name: push
+      port: 3500
+      targetPort: push
+      protocol: TCP

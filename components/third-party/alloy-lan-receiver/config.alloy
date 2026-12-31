@@ -1,0 +1,36 @@
+// Takes log pushes from Alloy on hosts outside the cluster and forwards them to Loki.
+// Loki itself stays inside the cluster, so hosts on the LAN can write here but cannot reach its query API.
+loki.source.api "lan" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = 3500
+    tls {
+      cert_file = "/etc/alloy/tls/tls.crt"
+      key_file  = "/etc/alloy/tls/tls.key"
+    }
+  }
+  // The senders parse the time from each Postgres line.
+  use_incoming_timestamp = true
+  forward_to             = [loki.relabel.lan.receiver]
+}
+
+// A sender cannot write streams that look like app logs, such as a namespace label.
+loki.relabel "lan" {
+  rule {
+    source_labels = ["job", "instance"]
+    separator     = "/"
+    regex         = "postgres/postgresql-(prod|dev)"
+    action        = "keep"
+  }
+  rule {
+    regex  = "job|instance|level"
+    action = "labelkeep"
+  }
+  forward_to = [loki.write.loki.receiver]
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki.monitor.svc.cluster.local:3100/loki/api/v1/push"
+  }
+}

@@ -1,0 +1,61 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: alloy-lan-receiver-selfsigned
+  namespace: monitor
+spec:
+  selfSigned: {}
+---
+# The senders in tumo-platform group_vars/proxmox.yml pin this CA.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: alloy-lan-receiver-ca
+  namespace: monitor
+spec:
+  isCA: true
+  commonName: alloy-lan-receiver-ca
+  secretName: alloy-lan-receiver-ca
+  duration: 87600h # 10y
+  renewBefore: 720h # 30d
+  # Renewal keeps the key, so the pinned CA stays valid.
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Never
+  issuerRef:
+    kind: Issuer
+    name: alloy-lan-receiver-selfsigned
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: alloy-lan-receiver-ca
+  namespace: monitor
+spec:
+  ca:
+    secretName: alloy-lan-receiver-ca
+---
+# Alloy reads the certificate only at start. Reloading it while running stops the server
+# when the new certificate is read before the new key, so the leaf lives as long as the CA.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: alloy-lan-receiver
+  namespace: monitor
+spec:
+  commonName: alloy-lan-receiver
+  secretName: alloy-lan-receiver-tls
+  duration: 87600h # 10y
+  renewBefore: 720h # 30d
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  usages:
+    - digital signature
+    - server auth
+  ipAddresses:
+    - 192.168.1.195
+  issuerRef:
+    kind: Issuer
+    name: alloy-lan-receiver-ca

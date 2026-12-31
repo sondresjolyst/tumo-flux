@@ -122,6 +122,42 @@ spec:
                     the prod namespaces and postgresql-dev (CT 128) for the dev namespaces on pve, and
                     the network between pve and the nodes. When one namespace fires alone, check that
                     API and its connection pool.
+              # Each server logs a checkpoint at least every few minutes, so 30 quiet minutes means the path is broken.
+              - uid: postgres-logs-missing
+                title: "Databases: Postgres logs missing in Loki"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 1800
+                      to: 0
+                    datasourceUid: P8E80F9AEF21F6940
+                    model:
+                      refId: A
+                      queryType: instant
+                      expr: count(sum by (instance) (count_over_time({job="postgres"}[30m])))
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: lt
+                            params: [2]
+                noDataState: Alerting
+                execErrState: Error
+                for: 5m
+                labels:
+                  app: postgres
+                  severity: warning
+                annotations:
+                  summary: postgresql-prod or postgresql-dev sent no log lines to Loki for 30 minutes.
+                  description: >-
+                    Check alloy.service in CT 127 and CT 128 with journalctl, then the
+                    alloy-lan-receiver pod in monitor. The tumo-platform playbook postgres-logs.yml
+                    sets up the senders.
               # The rules below read postgres-exporter. The label server names the Postgres server.
               - uid: postgres-exporter-down
                 title: "Databases: postgres-exporter cannot read a server"

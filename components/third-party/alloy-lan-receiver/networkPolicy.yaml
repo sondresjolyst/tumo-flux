@@ -1,0 +1,43 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: alloy-lan-receiver
+  namespace: monitor
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: alloy-lan-receiver
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # postgresql-prod (CT 127) and postgresql-dev (CT 128) on pve.
+    - from:
+        - ipBlock:
+            cidr: 192.168.1.123/32
+        - ipBlock:
+            cidr: 192.168.1.124/32
+      ports:
+        - port: 3500
+          protocol: TCP
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: loki
+              app.kubernetes.io/component: single-binary
+      ports:
+        - port: 3100
+          protocol: TCP
