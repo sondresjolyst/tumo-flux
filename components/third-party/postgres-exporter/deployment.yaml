@@ -33,10 +33,9 @@ spec:
             - --web.listen-address=:9187
             - --collector.stat_statements
           env:
-            # The same host and port as the apps. The server certificate is self-signed, so
-            # the connection is encrypted without verification.
+            # The same host and port as the apps. Only the pinned certificate of this server is trusted.
             - name: DATA_SOURCE_URI
-              value: postgresql-prod.tumogroup.com:5432/postgres?sslmode=require
+              value: postgresql-prod.tumogroup.com:5432/postgres?sslmode=verify-full&sslrootcert=/etc/postgres-exporter/ca/postgresql-prod.crt
             - name: DATA_SOURCE_USER
               valueFrom:
                 secretKeyRef:
@@ -73,6 +72,10 @@ spec:
             limits:
               cpu: 50m
               memory: 64Mi
+          volumeMounts:
+            - name: ca
+              mountPath: /etc/postgres-exporter/ca
+              readOnly: true
         - name: dev
           image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615
           args:
@@ -80,7 +83,7 @@ spec:
             - --collector.stat_statements
           env:
             - name: DATA_SOURCE_URI
-              value: postgresql-dev.tumogroup.com:5433/postgres?sslmode=require
+              value: postgresql-dev.tumogroup.com:5433/postgres?sslmode=verify-full&sslrootcert=/etc/postgres-exporter/ca/postgresql-dev.crt
             - name: DATA_SOURCE_USER
               valueFrom:
                 secretKeyRef:
@@ -116,3 +119,11 @@ spec:
             limits:
               cpu: 50m
               memory: 64Mi
+          volumeMounts:
+            - name: ca
+              mountPath: /etc/postgres-exporter/ca
+              readOnly: true
+      volumes:
+        - name: ca
+          configMap:
+            name: postgres-exporter-ca
