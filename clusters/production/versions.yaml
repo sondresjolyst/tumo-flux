@@ -24,7 +24,7 @@ data:
   ALTINNENDATA_APP_VERSION: 0.1.59 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-app
   PYTTOGPANNE_API_VERSION: 0.1.24 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-api
   PYTTOGPANNE_APP_VERSION: 0.1.21 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-app
-  TREECLICKER_API_VERSION: 0.1.4 # https://artifacthub.io/packages/helm/tumogroup/treeclicker-api
+  TREECLICKER_API_VERSION: 0.1.5 # https://artifacthub.io/packages/helm/tumogroup/treeclicker-api
   SJOLYSTINNOVATION_APP_VERSION: 0.1.22 # https://artifacthub.io/packages/helm/tumogroup/sjolystinnovation-app
   TUMOGROUP_MONITOR_VERSION: 0.2.3 # https://artifacthub.io/packages/helm/tumogroup/tumogroup-monitor
   TUMO_ISSUES_API_VERSION: 0.1.8 # https://artifacthub.io/packages/helm/tumogroup/tumo-issues-api
