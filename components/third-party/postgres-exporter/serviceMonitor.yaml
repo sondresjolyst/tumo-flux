@@ -1,0 +1,25 @@
+# The label server names the Postgres container.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: postgres-exporter
+  namespace: monitor
+  labels:
+    app.kubernetes.io/name: postgres-exporter
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgres-exporter
+  endpoints:
+    - port: prod
+      interval: 1m
+      scrapeTimeout: 30s
+      relabelings:
+        - targetLabel: server
+          replacement: postgresql-prod
+    - port: dev
+      interval: 1m
+      scrapeTimeout: 30s
+      relabelings:
+        - targetLabel: server
+          replacement: postgresql-dev

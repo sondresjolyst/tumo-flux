@@ -5,6 +5,7 @@ resources:
   - ../../../../components/third-party/buildkit
   # Needs the ServiceMonitor CRD from kube-prometheus-stack.
   - ../../../../components/third-party/pbs-exporter
+  - ../../../../components/third-party/postgres-exporter
   - ../../overlay/third-party/cert-manager
   - ../../overlay/third-party/traefik
 patches:

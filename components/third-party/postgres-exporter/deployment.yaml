@@ -1,0 +1,118 @@
+# One container per Postgres server, because the exporter takes one connection.
+# The tumo-platform postgresql bootstrap creates the pg_monitor users and writes the
+# Secrets postgres-exporter-prod and postgres-exporter-dev.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-exporter
+  namespace: monitor
+  labels:
+    app.kubernetes.io/name: postgres-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgres-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres-exporter
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prod
+          image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615
+          args:
+            - --web.listen-address=:9187
+            - --collector.stat_statements
+          env:
+            # The same host and port as the apps. The server certificate is self-signed, so
+            # the connection is encrypted without verification.
+            - name: DATA_SOURCE_URI
+              value: postgresql-prod.tumogroup.com:5432/postgres?sslmode=require
+            - name: DATA_SOURCE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-exporter-prod
+                  key: username
+            - name: DATA_SOURCE_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-exporter-prod
+                  key: password
+          ports:
+            - name: prod
+              containerPort: 9187
+              protocol: TCP
+          # The root page answers without calling the server.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: prod
+          livenessProbe:
+            httpGet:
+              path: /
+              port: prod
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+        - name: dev
+          image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615
+          args:
+            - --web.listen-address=:9188
+            - --collector.stat_statements
+          env:
+            - name: DATA_SOURCE_URI
+              value: postgresql-dev.tumogroup.com:5433/postgres?sslmode=require
+            - name: DATA_SOURCE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-exporter-dev
+                  key: username
+            - name: DATA_SOURCE_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-exporter-dev
+                  key: password
+          ports:
+            - name: dev
+              containerPort: 9188
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: dev
+          livenessProbe:
+            httpGet:
+              path: /
+              port: dev
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
