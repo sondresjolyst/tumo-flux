@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- deployment.yaml
+- service.yaml
+- networkPolicy.yaml
+configMapGenerator:
+- name: alloy-lan-receiver
+  namespace: monitor
+  files:
+  - config.alloy
