@@ -16,7 +16,7 @@ data:
   DESCHEDULER_VERSION: 0.37.0 # https://artifacthub.io/packages/helm/descheduler/descheduler
   EMQX_VERSION: 5.8.9 # https://artifacthub.io/packages/helm/emqx-operator/emqx
   GARGE_API_VERSION: 0.1.91 # https://artifacthub.io/packages/helm/garge/garge-api
-  GARGE_APP_VERSION: 0.1.82 # https://artifacthub.io/packages/helm/garge/garge-app
+  GARGE_APP_VERSION: 0.1.83 # https://artifacthub.io/packages/helm/garge/garge-app
   GARGE_OPERATOR_VERSION: 0.1.50 # https://artifacthub.io/packages/helm/garge/garge-operator
   NSTUNING_API_VERSION: 0.1.42 # https://artifacthub.io/packages/helm/tumogroup/nstuning-api
   NSTUNING_APP_VERSION: 0.1.42 # https://artifacthub.io/packages/helm/tumogroup/nstuning-app
