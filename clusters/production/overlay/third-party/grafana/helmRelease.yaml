@@ -77,6 +77,50 @@ spec:
                     Every alert on Prometheus data is blind until this resolves. Check the pod
                     prometheus-prometheus-operator-prometheus-0 in the namespace monitor, its events
                     and its logs.
+          - orgId: 1
+            name: databases
+            folder: Platform
+            interval: 1m
+            rules:
+              - uid: api-db-health-unhealthy
+                title: "Databases: API health check cannot reach Postgres"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: P8E80F9AEF21F6940
+                    model:
+                      refId: A
+                      queryType: instant
+                      expr: >-
+                        sum by (namespace) (count_over_time({level="ERR", logformat="serilog"}
+                        |= "Health check db with status Unhealthy" [10m]))
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: gt
+                            params: [5]
+                # No matching lines means every database check passed.
+                noDataState: OK
+                execErrState: Error
+                for: 0s
+                labels:
+                  app: postgres
+                  severity: critical
+                annotations:
+                  summary: An API failed its database health check more than 5 times in 10 minutes.
+                  description: >-
+                    The API in this namespace cannot open a connection to Postgres in time. When
+                    every namespace fires at once, check postgresql-prod (CT 127) and
+                    postgresql-dev (CT 128) on pve and the network between them and the nodes.
+                    When one namespace fires alone, check that API's logs and its connection pool.
           # Backup alerts from pbs-exporter.
           # The query results are the thresholds in seconds or as a share of the datastore.
           # The stale rules skip retired guests. They are no longer backed up, and their old
