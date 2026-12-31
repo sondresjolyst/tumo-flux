@@ -69,7 +69,14 @@ spec:
               readOnly: true
             - name: data
               mountPath: /var/lib/alloy
+            - name: tls
+              mountPath: /etc/alloy/tls
+              readOnly: true
       volumes:
+        - name: tls
+          secret:
+            secretName: alloy-lan-receiver-tls
+            defaultMode: 0440
         - name: config
           configMap:
             name: alloy-lan-receiver

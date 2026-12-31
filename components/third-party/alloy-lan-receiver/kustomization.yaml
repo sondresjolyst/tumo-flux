@@ -4,6 +4,7 @@ resources:
 - deployment.yaml
 - service.yaml
 - networkPolicy.yaml
+- certificates.yaml
 configMapGenerator:
 - name: alloy-lan-receiver
   namespace: monitor
