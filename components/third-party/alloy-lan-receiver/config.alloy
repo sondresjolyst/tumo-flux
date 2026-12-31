@@ -1,5 +1,5 @@
 // Takes log pushes from Alloy on hosts outside the cluster and forwards them to Loki.
-// Loki itself stays inside the cluster, so the LAN can write here but never read logs.
+// Loki itself stays inside the cluster, so hosts on the LAN can write here but cannot reach its query API.
 loki.source.api "lan" {
   http {
     listen_address = "0.0.0.0"
