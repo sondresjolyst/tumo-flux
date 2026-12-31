@@ -1,6 +1,7 @@
 # Only Prometheus scrapes the exporter. The Postgres host names resolve to the public
-# address of the home router, so the exporter reaches public addresses on the two
-# Postgres ports, the same path the apps use.
+# address of the home router, which can change, so the exporter reaches any public address
+# on the two Postgres ports, the same path the apps use. The pinned certificates keep the
+# password from reaching any other server.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

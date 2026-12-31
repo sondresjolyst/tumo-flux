@@ -122,7 +122,7 @@ spec:
                     the prod namespaces and postgresql-dev (CT 128) for the dev namespaces on pve, and
                     the network between pve and the nodes. When one namespace fires alone, check that
                     API and its connection pool.
-              # The rules below read postgres-exporter. The label server names the Postgres container.
+              # The rules below read postgres-exporter. The label server names the Postgres server.
               - uid: postgres-exporter-down
                 title: "Databases: postgres-exporter cannot read a server"
                 condition: B
@@ -158,9 +158,9 @@ spec:
                   summary: postgres-exporter cannot read a Postgres server.
                   description: >-
                     The Postgres metric alerts are blind for this server, or the server is down or out of
-                    connection slots. Check the postgres-exporter pod logs in monitor. A rejected password
-                    or "remaining connection slots are reserved" shows there. The Secret comes from the
-                    tumo-platform postgresql bootstrap.
+                    connection slots. Check the postgres-exporter pod logs in monitor. A rejected password,
+                    a certificate error, "remaining connection slots are reserved" or "too many connections
+                    for role" shows there. The Secret comes from the tumo-platform postgresql bootstrap.
               - uid: postgres-temp-files
                 title: "Databases: queries spill to temp files"
                 condition: B
@@ -194,8 +194,9 @@ spec:
                   summary: A database wrote more than 1 MB/s to temp files over 30 minutes.
                   description: >-
                     Sorts or hashes do not fit in work_mem and spill to disk. The Postgres log on the
-                    server names the statements with "temporary file". Add an index or lower the
-                    result size before raising work_mem.
+                    server names each statement that writes a temp file over 10 MB, with "temporary
+                    file". Smaller spills show only in pg_stat_statements as temp_blks_written. Add an
+                    index or lower the result size before raising work_mem.
               - uid: postgres-slow-statements
                 title: "Databases: mean statement time above 500 ms"
                 condition: B
@@ -267,9 +268,9 @@ spec:
                 annotations:
                   summary: A Postgres server uses more than 80 percent of max_connections.
                   description: >-
-                    New connections are refused at the limit, for every app on the server. Each user
-                    has a connection limit in the tumo-platform postgresql bootstrap. Check
-                    pg_stat_activity on the server for the user that holds the most.
+                    Near the limit, new connections from every app on the server are refused. The
+                    tumo-platform postgresql bootstrap sets a connection limit on each user it creates.
+                    Check pg_stat_activity on the server for the user that holds the most.
           # Backup alerts from pbs-exporter.
           # The query results are the thresholds in seconds or as a share of the datastore.
           # The stale rules skip retired guests. They are no longer backed up, and their old

@@ -1,4 +1,4 @@
-# The label server names the Postgres container.
+# The label server names the Postgres server.
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
