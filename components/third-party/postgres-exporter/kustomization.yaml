@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- deployment.yaml
+- service.yaml
+- serviceMonitor.yaml
+- networkPolicy.yaml
+# The self-signed certificates of both servers, copied over STARTTLS. postgresql-prod has
+# SHA-256 B9:B9:7A:2D:51:2E:08:89:23:0C:AE:78:E1:28:05:E0:99:CD:3F:83:91:E1:E2:25:EE:B9:B0:D8:D5:84:FF:85
+# and postgresql-dev has
+# BD:B0:62:BA:61:24:90:2F:44:24:06:37:9C:96:E6:9E:A5:91:77:2B:C2:D8:E3:C7:B5:A8:0D:03:20:B3:16:1A.
+# Both expire in April 2036. A new certificate on a server stops its scrapes until the file here is replaced.
+configMapGenerator:
+- name: postgres-exporter-ca
+  namespace: monitor
+  files:
+  - certs/postgresql-prod.crt
+  - certs/postgresql-dev.crt

@@ -122,6 +122,155 @@ spec:
                     the prod namespaces and postgresql-dev (CT 128) for the dev namespaces on pve, and
                     the network between pve and the nodes. When one namespace fires alone, check that
                     API and its connection pool.
+              # The rules below read postgres-exporter. The label server names the Postgres server.
+              - uid: postgres-exporter-down
+                title: "Databases: postgres-exporter cannot read a server"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      # pg_up is 0 when the exporter cannot query the server. up is 0 when the scrape fails.
+                      expr: min by (server) (pg_up{job="postgres-exporter"}) or min by (server) (up{job="postgres-exporter"})
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: lt
+                            params: [1]
+                # No series at all means the exporter is not deployed or not scraped.
+                noDataState: Alerting
+                execErrState: Error
+                for: 10m
+                labels:
+                  app: postgres
+                  severity: critical
+                annotations:
+                  summary: postgres-exporter cannot read a Postgres server.
+                  description: >-
+                    The Postgres metric alerts are blind for this server, or the server is down or out of
+                    connection slots. Check the postgres-exporter pod logs in monitor. A rejected password,
+                    a certificate error, "remaining connection slots are reserved" or "too many connections
+                    for role" shows there. The Secret comes from the tumo-platform postgresql bootstrap.
+              - uid: postgres-temp-files
+                title: "Databases: queries spill to temp files"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      expr: max by (server, datname) (rate(pg_stat_database_temp_bytes{job="postgres-exporter", datname!~"template.*"}[30m]))
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: gt
+                            params: [1048576]
+                noDataState: OK
+                execErrState: Error
+                for: 5m
+                labels:
+                  app: postgres
+                  severity: warning
+                annotations:
+                  summary: A database wrote more than 1 MB/s to temp files over 30 minutes.
+                  description: >-
+                    Sorts or hashes do not fit in work_mem and spill to disk. The Postgres log on the
+                    server names each statement that writes a temp file over 10 MB, with "temporary
+                    file". Smaller spills show only in pg_stat_statements as temp_blks_written. Add an
+                    index or lower the result size before raising work_mem.
+              - uid: postgres-slow-statements
+                title: "Databases: mean statement time above 500 ms"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      # The exporter reads at most the 100 statements with the most total time.
+                      expr: >-
+                        sum by (server, datname) (rate(pg_stat_statements_seconds_total{job="postgres-exporter"}[15m]))
+                        / sum by (server, datname) (rate(pg_stat_statements_calls_total{job="postgres-exporter"}[15m]))
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: gt
+                            params: [0.5]
+                noDataState: OK
+                execErrState: Error
+                for: 15m
+                labels:
+                  app: postgres
+                  severity: warning
+                annotations:
+                  summary: Statements in a database took more than 500 ms on average for 15 minutes.
+                  description: >-
+                    Find the slow statements in pg_stat_statements on the server, ordered by
+                    mean_exec_time for this database, or in the slow statement log.
+              - uid: postgres-connections
+                title: "Databases: connections above 80 percent of max_connections"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: PBFA97CFB590B2093
+                    model:
+                      refId: A
+                      instant: true
+                      expr: >-
+                        sum by (server) (pg_stat_database_numbackends{job="postgres-exporter"})
+                        / max by (server) (pg_settings_max_connections{job="postgres-exporter"})
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: gt
+                            params: [0.8]
+                noDataState: OK
+                execErrState: Error
+                for: 5m
+                labels:
+                  app: postgres
+                  severity: warning
+                annotations:
+                  summary: A Postgres server uses more than 80 percent of max_connections.
+                  description: >-
+                    Near the limit, new connections from every app on the server are refused. The
+                    tumo-platform postgresql bootstrap sets a connection limit on each user it creates.
+                    Check pg_stat_activity on the server for the user that holds the most.
           # Backup alerts from pbs-exporter.
           # The query results are the thresholds in seconds or as a share of the datastore.
           # The stale rules skip retired guests. They are no longer backed up, and their old

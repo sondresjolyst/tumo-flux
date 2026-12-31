@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-exporter
+  namespace: monitor
+  labels:
+    app.kubernetes.io/name: postgres-exporter
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: postgres-exporter
+  ports:
+    - name: prod
+      port: 9187
+      targetPort: prod
+      protocol: TCP
+    - name: dev
+      port: 9188
+      targetPort: dev
+      protocol: TCP
