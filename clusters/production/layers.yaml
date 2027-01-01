@@ -89,6 +89,7 @@ spec:
     kind: GitRepository
     name: flux-system
   # Remediation defaults for every HelmRelease in this layer.
+  # A cold image pull from Docker Hub has taken over 11 minutes.
   patches:
     - target:
         kind: HelmRelease
@@ -98,6 +99,7 @@ spec:
         metadata:
           name: helm-release-defaults
         spec:
+          timeout: 15m
           install:
             remediation:
               retries: 3
