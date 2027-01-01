@@ -5,21 +5,14 @@ metadata:
   namespace: bobby-prod
 spec:
   values:
-    env:
-      - name: API_USERNAME
-        secretKeyRef:
-          key: API_USERNAME
-          name: bobby-api-secrets
-      - name: API_PASSWORD
-        secretKeyRef:
-          key: API_PASSWORD
-          name: bobby-api-secrets
+    secretEnv:
+      - secretName: bobby-api-secrets
+        keys:
+          - API_USERNAME
+          - API_PASSWORD
     podLabels:
       logformat: serilog
-    image:
-      pullPolicy: Always
     ingress:
-      enabled: true
       className: traefik
       annotations:
         cert-manager.io/cluster-issuer: "letsencrypt-prod"
@@ -30,9 +23,6 @@ spec:
               pathType: Prefix
       tls:
         - secretName: bobby-api-tls
-          hosts:
-            # Copied from hosts[0].host by replacements.yaml.
-            - set-by-replacement
     resources:
       requests:
         memory: "512Mi"

@@ -7,12 +7,6 @@
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
     - select:
-        kind: HelmRelease
-        name: pyttogpanne-api
-        namespace: pyttogpanne-dev
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
-    - select:
         kind: IngressRoute
         name: pyttogpanne-api-health
         namespace: pyttogpanne-dev
@@ -39,12 +33,6 @@
     namespace: pyttogpanne-prod
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
-    - select:
-        kind: HelmRelease
-        name: pyttogpanne-api
-        namespace: pyttogpanne-prod
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
     - select:
         kind: IngressRoute
         name: pyttogpanne-api-health

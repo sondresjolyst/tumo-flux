@@ -5,55 +5,24 @@ metadata:
   namespace: tumo-issues-prod
 spec:
   values:
+    secretEnv:
+      - secretName: tumo-issues-api-secrets
+        keys:
+          - CONNECTIONSTRINGS__DEFAULTCONNECTION
+          - JWT__KEY
+          - JWT__ISSUER
+          - GITHUB__CLIENTID
+          - GITHUB__CLIENTSECRET
+          - GITHUB__ALLOWEDUSERIDS__0
+          - GITHUB__APPID
+          - GITHUB__PRIVATEKEY
+          - GITHUB__WEBHOOKSECRET
+          - CORS__ALLOWEDORIGINS__0
+          - DATAPROTECTION__CERTIFICATEBASE64
+          - DATAPROTECTION__CERTIFICATEPASSWORD
+          - MCP__SIGNINGCERTIFICATE
+          - MCP__ENCRYPTIONCERTIFICATE
     env:
-      - name: CONNECTIONSTRINGS__DEFAULTCONNECTION
-        secretKeyRef:
-          key: CONNECTIONSTRINGS__DEFAULTCONNECTION
-          name: tumo-issues-api-secrets
-      - name: JWT__KEY
-        secretKeyRef:
-          key: JWT__KEY
-          name: tumo-issues-api-secrets
-      - name: JWT__ISSUER
-        secretKeyRef:
-          key: JWT__ISSUER
-          name: tumo-issues-api-secrets
-      - name: GITHUB__CLIENTID
-        secretKeyRef:
-          key: GITHUB__CLIENTID
-          name: tumo-issues-api-secrets
-      - name: GITHUB__CLIENTSECRET
-        secretKeyRef:
-          key: GITHUB__CLIENTSECRET
-          name: tumo-issues-api-secrets
-      - name: GITHUB__ALLOWEDUSERIDS__0
-        secretKeyRef:
-          key: GITHUB__ALLOWEDUSERIDS__0
-          name: tumo-issues-api-secrets
-      - name: GITHUB__APPID
-        secretKeyRef:
-          key: GITHUB__APPID
-          name: tumo-issues-api-secrets
-      - name: GITHUB__PRIVATEKEY
-        secretKeyRef:
-          key: GITHUB__PRIVATEKEY
-          name: tumo-issues-api-secrets
-      - name: GITHUB__WEBHOOKSECRET
-        secretKeyRef:
-          key: GITHUB__WEBHOOKSECRET
-          name: tumo-issues-api-secrets
-      - name: CORS__ALLOWEDORIGINS__0
-        secretKeyRef:
-          key: CORS__ALLOWEDORIGINS__0
-          name: tumo-issues-api-secrets
-      - name: DATAPROTECTION__CERTIFICATEBASE64
-        secretKeyRef:
-          key: DATAPROTECTION__CERTIFICATEBASE64
-          name: tumo-issues-api-secrets
-      - name: DATAPROTECTION__CERTIFICATEPASSWORD
-        secretKeyRef:
-          key: DATAPROTECTION__CERTIFICATEPASSWORD
-          name: tumo-issues-api-secrets
       - name: MCP__ISSUER
         value: https://issues-api.prod.tumogroup.com
       - name: MCP__RESOURCEURL
@@ -67,18 +36,9 @@ spec:
         value: http://localhost/callback
       - name: MCP__ALLOWEDREDIRECTURIS__2
         value: http://127.0.0.1/callback
-      - name: MCP__SIGNINGCERTIFICATE
-        secretKeyRef:
-          key: MCP__SIGNINGCERTIFICATE
-          name: tumo-issues-api-secrets
-      - name: MCP__ENCRYPTIONCERTIFICATE
-        secretKeyRef:
-          key: MCP__ENCRYPTIONCERTIFICATE
-          name: tumo-issues-api-secrets
     podLabels:
       logformat: serilog
     ingress:
-      enabled: true
       className: traefik
       annotations:
         cert-manager.io/cluster-issuer: "letsencrypt-prod"
@@ -90,6 +50,6 @@ spec:
               pathType: Prefix
       tls:
         - secretName: tumo-issues-api-tls
-          hosts:
-            # Copied from hosts[0].host by replacements.yaml.
-            - set-by-replacement
+      traefik:
+        denyPaths:
+          - /health

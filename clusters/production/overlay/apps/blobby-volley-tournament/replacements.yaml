@@ -8,12 +8,6 @@
   targets:
     - select:
         kind: HelmRelease
-        name: blobby-volley-tournament
-        namespace: julalan-dev
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
-    - select:
-        kind: HelmRelease
         name: blobby-server
         namespace: julalan-dev
       fieldPaths:
@@ -27,12 +21,6 @@
     namespace: julalan-prod
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
-    - select:
-        kind: HelmRelease
-        name: blobby-volley-tournament
-        namespace: julalan-prod
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
     - select:
         kind: Middleware
         name: julalan-redirect

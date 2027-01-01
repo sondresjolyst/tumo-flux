@@ -17,7 +17,6 @@ metadata:
   labels:
     app: libretranslate
 spec:
-  replicas: 1
   # The models volume is ReadWriteOnce, so the old pod has to let go before the new one starts.
   strategy:
     type: Recreate
@@ -29,6 +28,12 @@ spec:
       labels:
         app: libretranslate
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1032
+        runAsGroup: 1032
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: libretranslate
           image: libretranslate/libretranslate:${LIBRETRANSLATE_VERSION}
@@ -42,7 +47,6 @@ spec:
           ports:
             - name: http
               containerPort: 5000
-              protocol: TCP
           volumeMounts:
             - name: models
               mountPath: /home/libretranslate/.local/share
@@ -54,6 +58,19 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 15
             failureThreshold: 40
+          livenessProbe:
+            httpGet:
+              path: /languages
+              port: http
+            # Twice the readiness allowance, so filling an empty volume is not cut short.
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 80
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           resources:
             requests:
               memory: "1Gi"
@@ -73,11 +90,9 @@ metadata:
   labels:
     app: libretranslate
 spec:
-  type: ClusterIP
   selector:
     app: libretranslate
   ports:
     - name: http
       port: 5000
       targetPort: http
-      protocol: TCP

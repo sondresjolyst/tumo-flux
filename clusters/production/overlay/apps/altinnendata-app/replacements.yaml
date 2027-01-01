@@ -3,27 +3,9 @@
 - source:
     kind: HelmRelease
     name: altinnendata-app
-    namespace: altinnendata-dev
-    fieldPath: spec.values.ingress.hosts.0.host
-  targets:
-    - select:
-        kind: HelmRelease
-        name: altinnendata-app
-        namespace: altinnendata-dev
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
-- source:
-    kind: HelmRelease
-    name: altinnendata-app
     namespace: altinnendata-prod
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
-    - select:
-        kind: HelmRelease
-        name: altinnendata-app
-        namespace: altinnendata-prod
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
     - select:
         kind: Middleware
         name: altinnendata-redirect

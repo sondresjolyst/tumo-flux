@@ -12,3 +12,7 @@ spec:
           paths:
             - path: /
               pathType: Prefix
+      traefik:
+        redirectFrom:
+          - host: sjolystinnovation.no
+            tlsSecretName: sjolystinnovation-wildcard-tls-cert

@@ -5,31 +5,15 @@ metadata:
   namespace: tumogroup-monitor-prod
 spec:
   values:
-    env:
-      - name: DATABASE_URL
-        secretKeyRef:
-          key: DATABASE_URL
-          name: tumogroup-monitor-page
-      - name: GITHUB_CLIENT_ID
-        secretKeyRef:
-          key: GITHUB_CLIENT_ID
-          name: tumogroup-monitor-page
-      - name: GITHUB_CLIENT_SECRET
-        secretKeyRef:
-          key: GITHUB_CLIENT_SECRET
-          name: tumogroup-monitor-page
-      - name: NEXTAUTH_SECRET
-        secretKeyRef:
-          key: NEXTAUTH_SECRET
-          name: tumogroup-monitor-page
-      - name: NEXTAUTH_URL
-        secretKeyRef:
-          key: NEXTAUTH_URL
-          name: tumogroup-monitor-page
-      - name: ALLOWED_GITHUB_USER_ID
-        secretKeyRef:
-          key: ALLOWED_GITHUB_USER_ID
-          name: tumogroup-monitor-page
+    secretEnv:
+      - secretName: tumogroup-monitor-page
+        keys:
+          - DATABASE_URL
+          - GITHUB_CLIENT_ID
+          - GITHUB_CLIENT_SECRET
+          - NEXTAUTH_SECRET
+          - NEXTAUTH_URL
+          - ALLOWED_GITHUB_USER_ID
     ingress:
       enabled: true
       className: traefik
@@ -45,19 +29,12 @@ spec:
           hosts:
             - monitor.prod.tumogroup.com
     cronjob:
-      env:
-        - name: DATABASE_URL
-          secretKeyRef:
-            key: DATABASE_URL
-            name: tumogroup-monitor-job
-        - name: GITHUB_APP_ID
-          secretKeyRef:
-            key: GITHUB_APP_ID
-            name: tumogroup-monitor-job
-        - name: GITHUB_PRIVATE_KEY
-          secretKeyRef:
-            key: GITHUB_PRIVATE_KEY
-            name: tumogroup-monitor-job
+      secretEnv:
+        - secretName: tumogroup-monitor-job
+          keys:
+            - DATABASE_URL
+            - GITHUB_APP_ID
+            - GITHUB_PRIVATE_KEY
     renovate:
       enabled: true
       suspend: false
@@ -75,20 +52,15 @@ spec:
           memory: "4Gi"
           cpu: "2"
           ephemeral-storage: "8Gi"
-      tokenEnv:
-        - name: RENOVATE_GITHUB_CLIENT_ID
-          secretKeyRef:
-            key: RENOVATE_GITHUB_CLIENT_ID
-            name: tumogroup-monitor-renovate
-        - name: RENOVATE_GITHUB_PRIVATE_KEY
-          secretKeyRef:
-            key: RENOVATE_GITHUB_PRIVATE_KEY
-            name: tumogroup-monitor-renovate
-      ingestEnv:
-        - name: DATABASE_URL
-          secretKeyRef:
-            key: DATABASE_URL
-            name: tumogroup-monitor-job
+      tokenSecretEnv:
+        - secretName: tumogroup-monitor-renovate
+          keys:
+            - RENOVATE_GITHUB_CLIENT_ID
+            - RENOVATE_GITHUB_PRIVATE_KEY
+      ingestSecretEnv:
+        - secretName: tumogroup-monitor-job
+          keys:
+            - DATABASE_URL
       config:
         platform: github
         autodiscover: true

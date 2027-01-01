@@ -4,7 +4,6 @@ metadata:
   name: tumogroup-monitor
   namespace: tumogroup-monitor-prod
 spec:
-  releaseName: tumogroup-monitor
   chart:
     spec:
       chart: tumogroup-monitor
@@ -14,9 +13,6 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3
   values:
     resources:
       requests:

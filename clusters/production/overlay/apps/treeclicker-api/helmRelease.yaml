@@ -5,56 +5,32 @@ metadata:
   name: treeclicker-api
 spec:
   values:
+    secretEnv:
+      - secretName: treeclicker-api-secrets
+        keys:
+          - CONNECTIONSTRINGS__DEFAULTCONNECTION
+          - JWT__KEY
+          - BREVOSETTINGS__APIKEY
+          - BREVOSETTINGS__SENDEREMAIL
+          - BREVOSETTINGS__SENDERNAME
+          - SEED__ADMINEMAIL
+          - SEED__ADMINPASSWORD
+          - GOOGLEPLAY__SERVICEACCOUNTJSON
     env:
-      - name: CONNECTIONSTRINGS__DEFAULTCONNECTION
-        secretKeyRef:
-          key: CONNECTIONSTRINGS__DEFAULTCONNECTION
-          name: treeclicker-api-secrets
-      - name: JWT__KEY
-        secretKeyRef:
-          key: JWT__KEY
-          name: treeclicker-api-secrets
-      - name: BREVOSETTINGS__APIKEY
-        secretKeyRef:
-          key: BREVOSETTINGS__APIKEY
-          name: treeclicker-api-secrets
-      - name: BREVOSETTINGS__SENDEREMAIL
-        secretKeyRef:
-          key: BREVOSETTINGS__SENDEREMAIL
-          name: treeclicker-api-secrets
-      - name: BREVOSETTINGS__SENDERNAME
-        secretKeyRef:
-          key: BREVOSETTINGS__SENDERNAME
-          name: treeclicker-api-secrets
-      - name: SEED__ADMINEMAIL
-        secretKeyRef:
-          key: SEED__ADMINEMAIL
-          name: treeclicker-api-secrets
-      - name: SEED__ADMINPASSWORD
-        secretKeyRef:
-          key: SEED__ADMINPASSWORD
-          name: treeclicker-api-secrets
-      - name: GOOGLEPLAY__SERVICEACCOUNTJSON
-        secretKeyRef:
-          key: GOOGLEPLAY__SERVICEACCOUNTJSON
-          name: treeclicker-api-secrets
       # Copied from the sjolystinnovation-app host in each namespace by its replacements.yaml.
       - name: CORS__ALLOWEDORIGINS__0
         value: "https://set-by-replacement"
     podLabels:
       logformat: serilog
-    image:
-      pullPolicy: Always
     ingress:
-      enabled: true
       className: traefik
       annotations:
         cert-manager.io/cluster-issuer: "letsencrypt-prod"
       tls:
         - secretName: treeclicker-api-tls
-          hosts:
-            # Copied from hosts[0].host in each namespace by replacements.yaml.
-            - set-by-replacement
+      traefik:
+        denyPaths:
+          - /health
     resources:
       requests:
         memory: "512Mi"
