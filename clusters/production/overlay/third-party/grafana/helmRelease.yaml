@@ -307,6 +307,48 @@ spec:
                     Near the limit, new connections from every app on the server are refused. The
                     tumo-platform postgresql bootstrap sets a connection limit on each user it creates.
                     Check pg_stat_activity on the server for the user that holds the most.
+          - orgId: 1
+            name: nodes
+            folder: Platform
+            interval: 1m
+            rules:
+              - uid: node-nic-hardware-hang
+                title: "Nodes: e1000e NIC hardware unit hang"
+                condition: B
+                data:
+                  - refId: A
+                    relativeTimeRange:
+                      from: 600
+                      to: 0
+                    datasourceUid: P8E80F9AEF21F6940
+                    model:
+                      refId: A
+                      queryType: instant
+                      expr: >-
+                        sum by (node) (count_over_time({job="node-kernel"}
+                        |= "Detected Hardware Unit Hang" [10m]))
+                  - refId: B
+                    datasourceUid: __expr__
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - evaluator:
+                            type: gt
+                            params: [0]
+                # A healthy NIC logs no such lines. The link can stay slow after the alert resolves.
+                noDataState: OK
+                execErrState: Error
+                for: 0s
+                labels:
+                  app: node
+                  severity: critical
+                annotations:
+                  summary: "{{`{{ $labels.node }}`}} logged an e1000e Detected Hardware Unit Hang."
+                  description: >-
+                    Check the link speed with ethtool <iface> and the error counters with
+                    ethtool -S <iface> on the node, then check the cable and switch port.
           # Backup alerts from pbs-exporter.
           # The query results are the thresholds in seconds or as a share of the datastore.
           # The stale rules skip retired guests. They are no longer backed up, and their old

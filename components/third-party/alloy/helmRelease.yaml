@@ -20,8 +20,14 @@ spec:
     alloy:
       configMap:
         content: |
+          // Alloy runs on every node, so each instance reads only the pods on its own node.
           discovery.kubernetes "pods" {
             role = "pod"
+
+            selectors {
+              role  = "pod"
+              field = "spec.nodeName=" + sys.env("HOSTNAME")
+            }
           }
 
           discovery.relabel "pod_logs" {
@@ -105,16 +111,62 @@ spec:
             }
           }
 
+          loki.source.journal "node_kernel" {
+            matches    = "_TRANSPORT=kernel"
+            labels     = {
+              job  = "node-kernel",
+              node = sys.env("HOSTNAME"),
+            }
+            forward_to = [loki.write.default.receiver]
+          }
+
           loki.write "default" {
             endpoint {
               url = "http://loki.monitor.svc.cluster.local:3100/loki/api/v1/push"
             }
           }
+      resources:
+        requests:
+          cpu: 500m
+          memory: 512Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
+      mounts:
+        extra:
+          - name: storage
+            mountPath: /tmp/alloy
+          - name: journal-var
+            mountPath: /var/log/journal
+            readOnly: true
+          # The journal reader opens only the files of the machine ID it finds here.
+          - name: machine-id
+            mountPath: /etc/machine-id
+            readOnly: true
     controller:
       type: daemonset
-    resources:
-      requests:
-        cpu: "50m"
-        memory: "128Mi"
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      volumes:
+        extra:
+          - name: storage
+            emptyDir: {}
+          - name: journal-var
+            hostPath:
+              path: /var/log/journal
+              type: Directory
+          - name: machine-id
+            hostPath:
+              path: /etc/machine-id
+              type: File
     serviceMonitor:
       enabled: true
