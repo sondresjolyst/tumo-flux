@@ -7,8 +7,7 @@ spec:
   values:
     extraArgs:
       period: 5m0s
-      reboot-days: mon,tue,wed,thu,fri
-      time-zone: CET
+      time-zone: Europe/Oslo
       start-time: 2am
       end-time: 4am
       drain-timeout: 15m

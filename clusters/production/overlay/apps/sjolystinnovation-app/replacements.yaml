@@ -1,5 +1,5 @@
 # The ingress host is written once per namespace, in hosts[0].host of helmRelease-dev.yaml and helmRelease-prod.yaml.
-# These replacements copy it to every place that has to match. That includes the origin treeclicker-api allows.
+# These replacements copy it to the origin treeclicker-api allows.
 - source:
     kind: HelmRelease
     name: sjolystinnovation-app
@@ -21,15 +21,6 @@
     namespace: sjolystinnovation-prod
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
-    - select:
-        kind: Middleware
-        name: sjolystinnovation-redirect
-        namespace: sjolystinnovation-prod
-      fieldPaths:
-        - spec.redirectRegex.replacement
-      options:
-        delimiter: "/"
-        index: 2
     - select:
         kind: HelmRelease
         name: treeclicker-api

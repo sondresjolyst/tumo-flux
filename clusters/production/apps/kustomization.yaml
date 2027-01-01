@@ -110,15 +110,6 @@ patches:
   - path: ../overlay/apps/blobby-server/helmRelease-prod.yaml
 # Values that have to match are written once and copied by these, after the patches above.
 replacements:
-  - path: ../overlay/apps/altinnendata-api/replacements.yaml
-  - path: ../overlay/apps/altinnendata-app/replacements.yaml
   - path: ../overlay/apps/blobby-volley-tournament/replacements.yaml
   - path: ../overlay/third-party/emqx/replacements.yaml
-  - path: ../overlay/apps/garge-api/replacements.yaml
-  - path: ../overlay/apps/garge-app/replacements.yaml
-  - path: ../overlay/apps/nstuning-api/replacements.yaml
-  - path: ../overlay/apps/nstuning-app/replacements.yaml
-  - path: ../overlay/apps/pyttogpanne-api/replacements.yaml
   - path: ../overlay/apps/sjolystinnovation-app/replacements.yaml
-  - path: ../overlay/apps/treeclicker-api/replacements.yaml
-  - path: ../overlay/apps/tumo-issues-api/replacements.yaml
