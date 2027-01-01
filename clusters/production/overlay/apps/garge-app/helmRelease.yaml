@@ -13,10 +13,8 @@ spec:
           - GARGE_API_JWT_SECRET
     ingress:
       className: traefik
-      annotations:
-        cert-manager.io/cluster-issuer: "letsencrypt-prod"
       tls:
-        - secretName: garge-app-tls
+        - secretName: garge-wildcard-tls-cert
     # It peaks at about 400Mi, more than the other web apps.
     resources:
       requests:

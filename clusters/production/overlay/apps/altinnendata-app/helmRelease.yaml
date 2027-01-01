@@ -14,10 +14,8 @@ spec:
           - LIBRETRANSLATE_URL
     ingress:
       className: traefik
-      annotations:
-        cert-manager.io/cluster-issuer: "letsencrypt-prod"
       tls:
-        - secretName: altinnendata-app-tls
+        - secretName: altinnendata-wildcard-tls-cert
     resources:
       requests:
         memory: "512Mi"

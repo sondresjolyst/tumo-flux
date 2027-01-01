@@ -13,10 +13,8 @@ spec:
           - NSTUNING_API_JWT_SECRET
     ingress:
       className: traefik
-      annotations:
-        cert-manager.io/cluster-issuer: "letsencrypt-prod"
       tls:
-        - secretName: nstuning-app-tls
+        - secretName: nstuning-wildcard-tls-cert
     resources:
       requests:
         memory: "512Mi"

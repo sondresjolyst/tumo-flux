@@ -14,10 +14,8 @@ spec:
           - CONTACT_TO_EMAIL
     ingress:
       className: traefik
-      annotations:
-        cert-manager.io/cluster-issuer: "letsencrypt-prod"
       tls:
-        - secretName: sjolystinnovation-app-tls
+        - secretName: sjolystinnovation-wildcard-tls-cert
     resources:
       requests:
         memory: "256Mi"
