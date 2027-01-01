@@ -15,22 +15,22 @@ data:
   DEMOCRATIC_CSI_DRIVER_IMAGE_TAG: v1.9.5 # https://github.com/democratic-csi/democratic-csi/releases
   DESCHEDULER_VERSION: 0.37.0 # https://artifacthub.io/packages/helm/descheduler/descheduler
   EMQX_VERSION: 5.8.9 # https://artifacthub.io/packages/helm/emqx-operator/emqx
-  GARGE_API_VERSION: 0.1.91 # https://artifacthub.io/packages/helm/garge/garge-api
+  GARGE_API_VERSION: 0.2.0 # https://artifacthub.io/packages/helm/garge/garge-api
   GARGE_APP_VERSION: 0.1.83 # https://artifacthub.io/packages/helm/garge/garge-app
   GARGE_OPERATOR_VERSION: 0.1.50 # https://artifacthub.io/packages/helm/garge/garge-operator
-  NSTUNING_API_VERSION: 0.1.42 # https://artifacthub.io/packages/helm/tumogroup/nstuning-api
+  NSTUNING_API_VERSION: 0.2.0 # https://artifacthub.io/packages/helm/tumogroup/nstuning-api
   NSTUNING_APP_VERSION: 0.1.42 # https://artifacthub.io/packages/helm/tumogroup/nstuning-app
-  ALTINNENDATA_API_VERSION: 0.1.62 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-api
+  ALTINNENDATA_API_VERSION: 0.2.0 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-api
   ALTINNENDATA_APP_VERSION: 0.1.59 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-app
-  PYTTOGPANNE_API_VERSION: 0.1.24 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-api
+  PYTTOGPANNE_API_VERSION: 0.2.0 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-api
   PYTTOGPANNE_APP_VERSION: 0.1.21 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-app
-  TREECLICKER_API_VERSION: 0.1.5 # https://artifacthub.io/packages/helm/tumogroup/treeclicker-api
+  TREECLICKER_API_VERSION: 0.2.0 # https://artifacthub.io/packages/helm/tumogroup/treeclicker-api
   SJOLYSTINNOVATION_APP_VERSION: 0.1.22 # https://artifacthub.io/packages/helm/tumogroup/sjolystinnovation-app
   TUMOGROUP_MONITOR_VERSION: 0.2.3 # https://artifacthub.io/packages/helm/tumogroup/tumogroup-monitor
-  TUMO_ISSUES_API_VERSION: 0.1.8 # https://artifacthub.io/packages/helm/tumogroup/tumo-issues-api
+  TUMO_ISSUES_API_VERSION: 0.2.0 # https://artifacthub.io/packages/helm/tumogroup/tumo-issues-api
   TUMO_ISSUES_APP_VERSION: 0.1.11 # https://artifacthub.io/packages/helm/tumogroup/tumo-issues-app
   BLOBBY_VOLLEY_TOURNAMENT_VERSION: 0.1.14 # https://artifacthub.io/packages/helm/tumogroup/blobby-volley-tournament
-  BLOBBY_SERVER_VERSION: 0.2.6 # https://artifacthub.io/packages/helm/tumogroup/blobby-server
+  BLOBBY_SERVER_VERSION: 0.3.0 # https://artifacthub.io/packages/helm/tumogroup/blobby-server
   GRAFANA_VERSION: 15.9.0 # https://artifacthub.io/packages/helm/grafana-community/grafana
   HOME_ASSISTANT_VERSION_ET: 2.15.4 # https://artifacthub.io/packages/helm/alekc/home-assistant
   HOME_ASSISTANT_VERSION: 2.15.4 # https://artifacthub.io/packages/helm/alekc/home-assistant
