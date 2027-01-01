@@ -6,6 +6,9 @@ metadata:
 spec:
   values:
     extraArgs:
+      period: 5m0s
+      reboot-days: mon,tue,wed,thu,fri
+      time-zone: CET
       start-time: 2am
       end-time: 4am
       drain-timeout: 15m

@@ -4,15 +4,11 @@ metadata:
   name: alloy
   namespace: monitor
 spec:
-  releaseName: alloy
   chartRef:
     kind: OCIRepository
     name: alloy
     namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3
   dependsOn:
     - name: loki
       namespace: monitor

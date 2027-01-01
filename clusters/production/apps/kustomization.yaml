@@ -12,12 +12,9 @@ resources:
   - ../../../components/apps/pyttogpanne
   - ../../../components/apps/treeclicker
   - ../../../components/apps/sjolystinnovation
-  - ../../../components/third-party/home-assistant
   - ../../../components/third-party/minecraft
   - ../../../components/apps/julalan
   - ../../../components/third-party/tumo-runner
-  - ../overlay/third-party/home-assistant
-  - ../overlay/third-party/home-assistant-et
   - ../overlay/third-party/traefik/routes
 components:
   - ../../../components/prune-disabled
@@ -93,7 +90,6 @@ patches:
       name: sjolystinnovation-app
   - path: ../overlay/apps/sjolystinnovation-app/helmRelease-dev.yaml
   - path: ../overlay/apps/sjolystinnovation-app/helmRelease-prod.yaml
-  - path: ../overlay/third-party/home-assistant/helmRelease.yaml
   - path: ../overlay/third-party/minecraft/helmRelease.yaml
   - path: ../overlay/apps/blobby-volley-tournament/helmRelease.yaml
     target:

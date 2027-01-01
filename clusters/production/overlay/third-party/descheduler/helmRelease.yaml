@@ -8,7 +8,7 @@ spec:
     deschedulerPolicy:
       # Evicts at most one pod per namespace each run, for every profile. This limit is what
       # makes replicated workloads heal one pod at a time. The EMQX PodDisruptionBudget only
-      # guards Ready pods, since it lets not ready pods be evicted. Monitor heals one pod per run.
+      # guards Ready pods, since it lets not ready pods be evicted.
       maxNoOfPodsToEvictPerNamespace: 1
       profiles:
         # Evicts pods stuck in CrashLoopBackOff, so a broken volume is unstaged and mounted fresh on the new pod.

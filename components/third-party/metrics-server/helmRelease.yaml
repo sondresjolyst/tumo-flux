@@ -4,7 +4,6 @@ metadata:
   name: metrics-server
   namespace: kube-system
 spec:
-  releaseName: metrics-server
   chart:
     spec:
       chart: metrics-server
@@ -13,15 +12,5 @@ spec:
         kind: HelmRepository
         name: kubernetes-sigs
         namespace: flux-system
-  values:
-    apiService:
-      insecureSkipTLSVerify: true
   interval: 5m
   timeout: 5m
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    remediation:
-      retries: 3
-    cleanupOnFail: true

@@ -12,3 +12,6 @@ spec:
       requests:
         cpu: 50m
         memory: 128Mi
+    ingressShim:
+      defaultIssuerName: letsencrypt-prod
+      defaultIssuerKind: ClusterIssuer

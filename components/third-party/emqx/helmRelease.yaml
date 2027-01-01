@@ -4,7 +4,6 @@ metadata:
   name: emqx
   namespace: emqx
 spec:
-  releaseName: emqx
   chart:
     spec:
       chart: emqx
@@ -14,9 +13,6 @@ spec:
         name: emqx
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3
   postRenderers:
     - kustomize:
         patches:

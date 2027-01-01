@@ -64,12 +64,6 @@ spec:
       namespace: garge-prod
     - kind: HelmRelease
       name: "*"
-      namespace: home-assistant
-    - kind: HelmRelease
-      name: "*"
-      namespace: home-assistant-et
-    - kind: HelmRelease
-      name: "*"
       namespace: julalan-dev
     - kind: HelmRelease
       name: "*"

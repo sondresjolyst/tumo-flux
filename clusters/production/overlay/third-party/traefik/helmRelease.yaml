@@ -12,13 +12,13 @@ spec:
         metallb.universe.tf/loadBalancerIPs: 192.168.1.190
     ports:
       web:
-        # Replaces ingress-nginx use-proxy-protocol + proxy-real-ip-cidr.
-        # 192.168.1.122 is the upstream HAProxy.
+        # Takes the client address from the PROXY protocol header. Only the upstream
+        # HAProxy at 192.168.1.122 may send it.
         proxyProtocol:
           trustedIPs:
           - 192.168.1.122/32
       websecure:
-        exposedPort: 444 # ingress-nginx service.ports.https
+        exposedPort: 444 # HAProxy sends HTTPS to this Service port.
         proxyProtocol:
           trustedIPs:
           - 192.168.1.122/32

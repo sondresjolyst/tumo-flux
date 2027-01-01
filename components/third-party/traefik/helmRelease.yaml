@@ -11,13 +11,8 @@ spec:
   interval: 1m
   install:
     crds: Create
-    remediation:
-      retries: 3
   upgrade:
     crds: CreateReplace
-    remediation:
-      retries: 3
-    cleanupOnFail: true
   values:
     deployment:
       podLabels:
@@ -43,17 +38,11 @@ spec:
                 values:
                 - traefik
             topologyKey: kubernetes.io/hostname
-    ingressClass:
-      enabled: true
-      isDefaultClass: true
     ingressRoute:
       dashboard:
         enabled: true
     providers:
-      kubernetesCRD:
-        enabled: true
       kubernetesIngress:
-        enabled: true
         publishedService:
           enabled: true
     additionalArguments:
@@ -96,9 +85,3 @@ spec:
             # Next.js marks a speculative prefetch with this. Without it a prefetch and a real
             # navigation are the same request, and page views cannot be counted.
             Next-Router-Prefetch: keep
-    resources:
-      limits:
-        memory: 512Mi
-      requests:
-        cpu: 100m
-        memory: 512Mi

@@ -42,7 +42,8 @@ spec:
               value: https://pve:8007
             - name: PBS_LISTEN_ADDRESS
               value: ":10019"
-            # Each request, and the whole scrape. The scrape timeout in the ServiceMonitor is longer.
+            # PBS_TIMEOUT limits each request to the server. PBS_WRITE_TIMEOUT limits the whole
+            # scrape. The scrape timeout in the ServiceMonitor is longer.
             - name: PBS_TIMEOUT
               value: 30s
             - name: PBS_WRITE_TIMEOUT
