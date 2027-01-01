@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-settings
+  namespace: flux-system
+data:
+  # The Calico pod CIDR. It is outside the private ranges.
+  POD_CIDR: 192.169.0.0/16

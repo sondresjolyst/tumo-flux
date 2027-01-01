@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: metrics-server
-      version: xx # Set by flux patch
+      version: ${METRICS_SERVER_VERSION}
       sourceRef:
         kind: HelmRepository
         name: kubernetes-sigs

@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - flux-system
   - versions.yaml
+  - settings.yaml
   - layers.yaml
   - notifications.yaml
 patches:

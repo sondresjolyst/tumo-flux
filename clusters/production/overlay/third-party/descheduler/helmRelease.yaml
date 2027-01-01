@@ -4,9 +4,6 @@ metadata:
   name: descheduler
   namespace: kube-system
 spec:
-  chart:
-    spec:
-      version: ${DESCHEDULER_VERSION} # Set in postBuild production
   values:
     deschedulerPolicy:
       # Evicts at most one pod per namespace each run, for every profile. This limit is what

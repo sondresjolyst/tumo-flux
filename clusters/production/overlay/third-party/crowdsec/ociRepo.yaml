@@ -1,8 +1,0 @@
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-  name: crowdsec
-  namespace: flux-system
-spec:
-  ref:
-    tag: ${CROWDSEC_VERSION} # Set in postBuild production

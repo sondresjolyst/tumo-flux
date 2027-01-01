@@ -7,7 +7,7 @@ spec:
   values:
     prometheus:
       prometheusSpec:
-        retention: 60d # default
+        retention: 60d
         resources:
           requests:
             cpu: "1"

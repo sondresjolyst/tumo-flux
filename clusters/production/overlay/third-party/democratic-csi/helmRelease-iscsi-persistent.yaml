@@ -23,14 +23,14 @@ spec:
         enabled: true
         image:
           registry: docker.io/democraticcsi/democratic-csi
-          tag: ${DEMOCRATIC_CSI_DRIVER_IMAGE_TAG} # Set in postBuild production
+          tag: ${DEMOCRATIC_CSI_DRIVER_IMAGE_TAG}
     # The node plugin runs the same driver build as the controller.
     # The chart default hostIPC, hostPID and iscsiDirHostPath fit the Ubuntu nodes.
     node:
       driver:
         image:
           registry: docker.io/democraticcsi/democratic-csi
-          tag: ${DEMOCRATIC_CSI_DRIVER_IMAGE_TAG} # Set in postBuild production
+          tag: ${DEMOCRATIC_CSI_DRIVER_IMAGE_TAG}
     csiDriver:
       name: "iscsi"
     storageClasses:

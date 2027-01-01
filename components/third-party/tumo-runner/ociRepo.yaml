@@ -10,4 +10,5 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: xx # Set by flux patch
+    # Same variable as the controller chart, because the controller removes scale sets from another chart version.
+    tag: ${ARC_VERSION}

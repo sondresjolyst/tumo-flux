@@ -1,182 +1,131 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ../../../components/third-party/tumogroup
-  - ../../../components/third-party/tumogroup-monitor
-  - ../../../components/third-party/tumo-issues
-  - ../../../components/third-party/bobby-api
+  - ../../../components/apps/tumogroup
+  - ../../../components/apps/tumogroup-monitor
+  - ../../../components/apps/tumo-issues
+  - ../../../components/apps/bobby-api
   - ../../../components/third-party/emqx
-  - ../../../components/third-party/garge
-  - ../../../components/third-party/garge-api
-  - ../../../components/third-party/garge-app
-  - ../../../components/third-party/garge-operator
-  - ../../../components/third-party/nstuning
-  - ../../../components/third-party/nstuning-api
-  - ../../../components/third-party/nstuning-app
-  - ../../../components/third-party/altinnendata
-  - ../../../components/third-party/altinnendata-api
-  - ../../../components/third-party/altinnendata-app
-  - ../../../components/third-party/pyttogpanne
-  - ../../../components/third-party/pyttogpanne-api
-  - ../../../components/third-party/pyttogpanne-app
-  - ../../../components/third-party/treeclicker
-  - ../../../components/third-party/treeclicker-api
-  - ../../../components/third-party/sjolystinnovation
-  - ../../../components/third-party/sjolystinnovation-app
+  - ../../../components/apps/garge
+  - ../../../components/apps/nstuning
+  - ../../../components/apps/altinnendata
+  - ../../../components/apps/pyttogpanne
+  - ../../../components/apps/treeclicker
+  - ../../../components/apps/sjolystinnovation
   - ../../../components/third-party/home-assistant
   - ../../../components/third-party/minecraft
-  - ../../../components/third-party/julalan
-  - ../../../components/third-party/blobby-volley-tournament
-  - ../../../components/third-party/blobby-server
+  - ../../../components/apps/julalan
   - ../../../components/third-party/tumo-runner
   - ../overlay/third-party/home-assistant
   - ../overlay/third-party/home-assistant-et
   - ../overlay/third-party/traefik/routes
+components:
+  - ../../../components/prune-disabled
 patches:
-  - path: ../overlay/third-party/tumogroup-monitor/helmRelease.yaml
-  - path: ../overlay/third-party/tumo-issues-api/helmRelease.yaml
-  - path: ../overlay/third-party/tumo-issues-app/helmRelease.yaml
-  - path: ../overlay/third-party/bobby-api/helmRelease.yaml
+  - path: ../overlay/apps/tumogroup-monitor/helmRelease.yaml
+  - path: ../overlay/apps/tumo-issues-api/helmRelease.yaml
+  - path: ../overlay/apps/tumo-issues-app/helmRelease.yaml
+  - path: ../overlay/apps/bobby-api/helmRelease.yaml
   - path: ../overlay/third-party/emqx/helmRelease.yaml
   # Apps with a dev and a prod release get one patch for both, then one per namespace with what differs.
-  - path: ../overlay/third-party/garge-api/helmRelease.yaml
+  - path: ../overlay/apps/garge-api/helmRelease.yaml
     target:
       kind: HelmRelease
       name: garge-api
-  - path: ../overlay/third-party/garge-api/helmRelease-dev.yaml
-  - path: ../overlay/third-party/garge-api/helmRelease-prod.yaml
-  - path: ../overlay/third-party/garge-app/helmRelease.yaml
+  - path: ../overlay/apps/garge-api/helmRelease-dev.yaml
+  - path: ../overlay/apps/garge-api/helmRelease-prod.yaml
+  - path: ../overlay/apps/garge-app/helmRelease.yaml
     target:
       kind: HelmRelease
       name: garge-app
-  - path: ../overlay/third-party/garge-app/helmRelease-dev.yaml
-  - path: ../overlay/third-party/garge-app/helmRelease-prod.yaml
-  - path: ../overlay/third-party/garge-operator/helmRelease.yaml
+  - path: ../overlay/apps/garge-app/helmRelease-dev.yaml
+  - path: ../overlay/apps/garge-app/helmRelease-prod.yaml
+  - path: ../overlay/apps/garge-operator/helmRelease.yaml
     target:
       kind: HelmRelease
       name: garge-operator
-  - path: ../overlay/third-party/garge-operator/helmRelease-dev.yaml
-  - path: ../overlay/third-party/nstuning-api/helmRelease.yaml
+  - path: ../overlay/apps/garge-operator/helmRelease-dev.yaml
+  - path: ../overlay/apps/nstuning-api/helmRelease.yaml
     target:
       kind: HelmRelease
       name: nstuning-api
-  - path: ../overlay/third-party/nstuning-api/helmRelease-dev.yaml
-  - path: ../overlay/third-party/nstuning-api/helmRelease-prod.yaml
-  - path: ../overlay/third-party/nstuning-app/helmRelease.yaml
+  - path: ../overlay/apps/nstuning-api/helmRelease-dev.yaml
+  - path: ../overlay/apps/nstuning-api/helmRelease-prod.yaml
+  - path: ../overlay/apps/nstuning-app/helmRelease.yaml
     target:
       kind: HelmRelease
       name: nstuning-app
-  - path: ../overlay/third-party/nstuning-app/helmRelease-dev.yaml
-  - path: ../overlay/third-party/nstuning-app/helmRelease-prod.yaml
-  - path: ../overlay/third-party/altinnendata-api/helmRelease.yaml
+  - path: ../overlay/apps/nstuning-app/helmRelease-dev.yaml
+  - path: ../overlay/apps/nstuning-app/helmRelease-prod.yaml
+  - path: ../overlay/apps/altinnendata-api/helmRelease.yaml
     target:
       kind: HelmRelease
       name: altinnendata-api
-  - path: ../overlay/third-party/altinnendata-api/helmRelease-dev.yaml
-  - path: ../overlay/third-party/altinnendata-api/helmRelease-prod.yaml
-  - path: ../overlay/third-party/altinnendata-app/helmRelease.yaml
+  - path: ../overlay/apps/altinnendata-api/helmRelease-dev.yaml
+  - path: ../overlay/apps/altinnendata-api/helmRelease-prod.yaml
+  - path: ../overlay/apps/altinnendata-app/helmRelease.yaml
     target:
       kind: HelmRelease
       name: altinnendata-app
-  - path: ../overlay/third-party/altinnendata-app/helmRelease-dev.yaml
-  - path: ../overlay/third-party/altinnendata-app/helmRelease-prod.yaml
-  - path: ../overlay/third-party/pyttogpanne-api/helmRelease.yaml
+  - path: ../overlay/apps/altinnendata-app/helmRelease-dev.yaml
+  - path: ../overlay/apps/altinnendata-app/helmRelease-prod.yaml
+  - path: ../overlay/apps/pyttogpanne-api/helmRelease.yaml
     target:
       kind: HelmRelease
       name: pyttogpanne-api
-  - path: ../overlay/third-party/pyttogpanne-api/helmRelease-dev.yaml
-  - path: ../overlay/third-party/pyttogpanne-api/helmRelease-prod.yaml
-  - path: ../overlay/third-party/pyttogpanne-app/helmRelease.yaml
+  - path: ../overlay/apps/pyttogpanne-api/helmRelease-dev.yaml
+  - path: ../overlay/apps/pyttogpanne-api/helmRelease-prod.yaml
+  - path: ../overlay/apps/pyttogpanne-app/helmRelease.yaml
     target:
       kind: HelmRelease
       name: pyttogpanne-app
-  - path: ../overlay/third-party/pyttogpanne-app/helmRelease-dev.yaml
-  - path: ../overlay/third-party/pyttogpanne-app/helmRelease-prod.yaml
-  - path: ../overlay/third-party/treeclicker-api/helmRelease.yaml
+  - path: ../overlay/apps/pyttogpanne-app/helmRelease-dev.yaml
+  - path: ../overlay/apps/pyttogpanne-app/helmRelease-prod.yaml
+  - path: ../overlay/apps/treeclicker-api/helmRelease.yaml
     target:
       kind: HelmRelease
       name: treeclicker-api
-  - path: ../overlay/third-party/treeclicker-api/helmRelease-dev.yaml
-  - path: ../overlay/third-party/treeclicker-api/helmRelease-dev-env.yaml
-    target:
-      kind: HelmRelease
-      name: treeclicker-api
-      namespace: treeclicker-dev
-  - path: ../overlay/third-party/treeclicker-api/helmRelease-prod.yaml
-  - path: ../overlay/third-party/treeclicker-api/helmRelease-prod-env.yaml
-    target:
-      kind: HelmRelease
-      name: treeclicker-api
-      namespace: treeclicker-prod
-  - path: ../overlay/third-party/sjolystinnovation-app/helmRelease.yaml
+  - path: ../overlay/apps/treeclicker-api/helmRelease-dev.yaml
+  - path: ../overlay/apps/treeclicker-api/helmRelease-prod.yaml
+  - path: ../overlay/apps/sjolystinnovation-app/helmRelease.yaml
     target:
       kind: HelmRelease
       name: sjolystinnovation-app
-  - path: ../overlay/third-party/sjolystinnovation-app/helmRelease-dev.yaml
-  - path: ../overlay/third-party/sjolystinnovation-app/helmRelease-prod.yaml
+  - path: ../overlay/apps/sjolystinnovation-app/helmRelease-dev.yaml
+  - path: ../overlay/apps/sjolystinnovation-app/helmRelease-prod.yaml
   - path: ../overlay/third-party/home-assistant/helmRelease.yaml
-  - path: ../overlay/third-party/minecraft-hs/helmRelease.yaml
-  - path: ../overlay/third-party/minecraft-hs/ociRepo.yaml
-  - path: ../overlay/third-party/blobby-volley-tournament/helmRelease.yaml
+  - path: ../overlay/third-party/minecraft/helmRelease.yaml
+  - path: ../overlay/apps/blobby-volley-tournament/helmRelease.yaml
     target:
       kind: HelmRelease
       name: blobby-volley-tournament
-  - path: ../overlay/third-party/blobby-volley-tournament/helmRelease-dev.yaml
-  - path: ../overlay/third-party/blobby-volley-tournament/helmRelease-dev-env.yaml
+  - path: ../overlay/apps/blobby-volley-tournament/helmRelease-dev.yaml
+  - path: ../overlay/apps/blobby-volley-tournament/helmRelease-dev-env.yaml
     target:
       kind: HelmRelease
       name: blobby-volley-tournament
       namespace: julalan-dev
-  - path: ../overlay/third-party/blobby-volley-tournament/helmRelease-prod.yaml
-  - path: ../overlay/third-party/blobby-server/helmRelease.yaml
+  - path: ../overlay/apps/blobby-volley-tournament/helmRelease-prod.yaml
+  - path: ../overlay/apps/blobby-server/helmRelease.yaml
     target:
       kind: HelmRelease
       name: blobby-server
-  - path: ../overlay/third-party/blobby-server/helmRelease-dev.yaml
-  - path: ../overlay/third-party/blobby-server/helmRelease-prod.yaml
-  - path: ../overlay/third-party/tumo-runner/ociRepo.yaml
-  # Flux must never delete namespaces or volumes, even when they leave the repo.
-  - target:
-      kind: Namespace
-    patch: |-
-      apiVersion: v1
-      kind: Namespace
-      metadata:
-        name: prune-disabled
-        annotations:
-          kustomize.toolkit.fluxcd.io/prune: disabled
-  - target:
-      kind: PersistentVolumeClaim
-    patch: |-
-      apiVersion: v1
-      kind: PersistentVolumeClaim
-      metadata:
-        name: prune-disabled
-        annotations:
-          kustomize.toolkit.fluxcd.io/prune: disabled
-  - target:
-      kind: PersistentVolume
-    patch: |-
-      apiVersion: v1
-      kind: PersistentVolume
-      metadata:
-        name: prune-disabled
-        annotations:
-          kustomize.toolkit.fluxcd.io/prune: disabled
+  - path: ../overlay/apps/blobby-server/helmRelease-dev.yaml
+  - path: ../overlay/apps/blobby-server/helmRelease-prod.yaml
 # Values that have to match are written once and copied by these, after the patches above.
 replacements:
-  - path: ../overlay/third-party/altinnendata-api/replacements.yaml
-  - path: ../overlay/third-party/altinnendata-app/replacements.yaml
-  - path: ../overlay/third-party/blobby-volley-tournament/replacements.yaml
-  - path: ../overlay/third-party/bobby-api/replacements.yaml
+  - path: ../overlay/apps/altinnendata-api/replacements.yaml
+  - path: ../overlay/apps/altinnendata-app/replacements.yaml
+  - path: ../overlay/apps/blobby-volley-tournament/replacements.yaml
+  - path: ../overlay/apps/bobby-api/replacements.yaml
   - path: ../overlay/third-party/emqx/replacements.yaml
-  - path: ../overlay/third-party/garge-api/replacements.yaml
-  - path: ../overlay/third-party/garge-app/replacements.yaml
-  - path: ../overlay/third-party/nstuning-api/replacements.yaml
-  - path: ../overlay/third-party/nstuning-app/replacements.yaml
-  - path: ../overlay/third-party/pyttogpanne-api/replacements.yaml
-  - path: ../overlay/third-party/pyttogpanne-app/replacements.yaml
-  - path: ../overlay/third-party/sjolystinnovation-app/replacements.yaml
-  - path: ../overlay/third-party/treeclicker-api/replacements.yaml
-  - path: ../overlay/third-party/tumo-issues-api/replacements.yaml
-  - path: ../overlay/third-party/tumo-issues-app/replacements.yaml
+  - path: ../overlay/apps/garge-api/replacements.yaml
+  - path: ../overlay/apps/garge-app/replacements.yaml
+  - path: ../overlay/apps/nstuning-api/replacements.yaml
+  - path: ../overlay/apps/nstuning-app/replacements.yaml
+  - path: ../overlay/apps/pyttogpanne-api/replacements.yaml
+  - path: ../overlay/apps/pyttogpanne-app/replacements.yaml
+  - path: ../overlay/apps/sjolystinnovation-app/replacements.yaml
+  - path: ../overlay/apps/treeclicker-api/replacements.yaml
+  - path: ../overlay/apps/tumo-issues-api/replacements.yaml
+  - path: ../overlay/apps/tumo-issues-app/replacements.yaml

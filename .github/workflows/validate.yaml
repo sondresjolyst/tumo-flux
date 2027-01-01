@@ -71,13 +71,15 @@ jobs:
             --dry-run > "${rendered}/flux-system.yaml"
 
           # Each layer is built from its own spec in layers.yaml, so its patches
-          # apply. It substitutes from the cluster-versions and tumo-flux-config
-          # ConfigMaps. A dry run cannot read them, so inline their data.
+          # apply. It substitutes from the cluster-versions, cluster-settings and
+          # tumo-flux-config ConfigMaps. A dry run cannot read them, so inline their
+          # data.
           while read -r name path; do
             NAME="${name}" yq eval-all '
               select(.kind == "Kustomization" and .metadata.name == strenv(NAME))
               | del(.spec.postBuild.substituteFrom)
-              | .spec.postBuild.substitute = (load("clusters/production/versions.yaml").data + {
+              | .spec.postBuild.substitute = (load("clusters/production/versions.yaml").data
+                + load("clusters/production/settings.yaml").data + {
                   "clusterName": strenv(CLUSTER_NAME),
                   "clusterType": strenv(CLUSTER_TYPE),
                   "dnsZone": strenv(DNS_ZONE)
@@ -153,11 +155,16 @@ jobs:
             exit 1
           fi
 
-      - name: Check every chart version was patched
+      - name: Check every chart source has a version
         run: |
           set -euo pipefail
-          if grep -nE "(version|tag): xx" "${RUNNER_TEMP}"/rendered/*.yaml; then
-            echo "::error::A chart source reached the cluster without a patched version"
+          bad=$(yq eval-all '
+            select(.kind == "HelmRelease" and .spec.chart != null)
+            | select((.spec.chart.spec.version // "") == "")
+            | .metadata.namespace + "/" + .metadata.name
+          ' "${RUNNER_TEMP}"/rendered/*.yaml)
+          if [ -n "${bad}" ]; then
+            echo "::error::HelmRelease without a chart version: ${bad}"
             exit 1
           fi
           # Every OCIRepository must point at one chart version.

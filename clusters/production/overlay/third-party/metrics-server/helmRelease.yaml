@@ -5,14 +5,6 @@ metadata:
   namespace: kube-system
 spec:
   releaseName: metrics-server
-  chart:
-    spec:
-      chart: metrics-server
-      version: ${METRICS_VERSION} # Set in postBuild production
-      sourceRef:
-        kind: HelmRepository
-        name: kubernetes-sigs
-        namespace: flux-system
   values:
     apiService:
       create: true

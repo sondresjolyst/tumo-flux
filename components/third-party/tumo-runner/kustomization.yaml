@@ -12,26 +12,13 @@ patches:
     target:
       kind: HelmRelease
       namespace: arc-runners
-  # The release builds four firmware types, so liz-sensors runs two at a time.
+  # These run two jobs at a time. This comes after the shared values so it wins.
+  # The liz-sensors release builds four firmware types.
+  # The tumo-platform lint jobs are light.
+  # Every treeclicker job runs here and takes about 5 minutes with pod start.
   - target:
       kind: HelmRelease
-      name: liz-sensors-tumo-runner
-    patch: |-
-      - op: replace
-        path: /spec/values/maxRunners
-        value: 2
-  # Lint jobs are light, so tumo-platform runs two at a time. This comes after the shared values so it wins.
-  - target:
-      kind: HelmRelease
-      name: tumo-platform-tumo-runner
-    patch: |-
-      - op: replace
-        path: /spec/values/maxRunners
-        value: 2
-  # Every treeclicker job runs here and takes about 5 minutes with pod start, so it runs two at a time.
-  - target:
-      kind: HelmRelease
-      name: treeclicker-tumo-runner
+      name: (liz-sensors|tumo-platform|treeclicker)-tumo-runner
     patch: |-
       - op: replace
         path: /spec/values/maxRunners

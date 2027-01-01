@@ -1,0 +1,100 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tumogroup-monitor
+  namespace: tumogroup-monitor-prod
+spec:
+  values:
+    env:
+      - name: DATABASE_URL
+        secretKeyRef:
+          key: DATABASE_URL
+          name: tumogroup-monitor-page
+      - name: GITHUB_CLIENT_ID
+        secretKeyRef:
+          key: GITHUB_CLIENT_ID
+          name: tumogroup-monitor-page
+      - name: GITHUB_CLIENT_SECRET
+        secretKeyRef:
+          key: GITHUB_CLIENT_SECRET
+          name: tumogroup-monitor-page
+      - name: NEXTAUTH_SECRET
+        secretKeyRef:
+          key: NEXTAUTH_SECRET
+          name: tumogroup-monitor-page
+      - name: NEXTAUTH_URL
+        secretKeyRef:
+          key: NEXTAUTH_URL
+          name: tumogroup-monitor-page
+      - name: ALLOWED_GITHUB_USER_ID
+        secretKeyRef:
+          key: ALLOWED_GITHUB_USER_ID
+          name: tumogroup-monitor-page
+    ingress:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      hosts:
+        - host: monitor.prod.tumogroup.com
+          paths:
+            - path: /
+              pathType: Prefix
+      tls:
+        - secretName: tumogroup-monitor-tls
+          hosts:
+            - monitor.prod.tumogroup.com
+    cronjob:
+      env:
+        - name: DATABASE_URL
+          secretKeyRef:
+            key: DATABASE_URL
+            name: tumogroup-monitor-job
+        - name: GITHUB_APP_ID
+          secretKeyRef:
+            key: GITHUB_APP_ID
+            name: tumogroup-monitor-job
+        - name: GITHUB_PRIVATE_KEY
+          secretKeyRef:
+            key: GITHUB_PRIVATE_KEY
+            name: tumogroup-monitor-job
+    renovate:
+      enabled: true
+      suspend: false
+      image: ghcr.io/renovatebot/renovate:45.56.2@sha256:60480bd7ef0919c07d031180ff98427daf108d2596f5fa15c91bd3bdc44e6f97
+      schedules:
+        - "30 21-23 * * 0"
+        - "30 22 * * 1-6"
+      timeZone: Europe/Oslo
+      resources:
+        requests:
+          memory: "2Gi"
+          cpu: "500m"
+          ephemeral-storage: "8Gi"
+        limits:
+          memory: "4Gi"
+          cpu: "2"
+          ephemeral-storage: "8Gi"
+      tokenEnv:
+        - name: RENOVATE_GITHUB_CLIENT_ID
+          secretKeyRef:
+            key: RENOVATE_GITHUB_CLIENT_ID
+            name: tumogroup-monitor-renovate
+        - name: RENOVATE_GITHUB_PRIVATE_KEY
+          secretKeyRef:
+            key: RENOVATE_GITHUB_PRIVATE_KEY
+            name: tumogroup-monitor-renovate
+      ingestEnv:
+        - name: DATABASE_URL
+          secretKeyRef:
+            key: DATABASE_URL
+            name: tumogroup-monitor-job
+      config:
+        platform: github
+        autodiscover: true
+        onboarding: false
+        requireConfig: required
+        gitAuthor: "sjolyst-innovation-renovate[bot] <351025468+sjolyst-innovation-renovate[bot]@users.noreply.github.com>"
+      grafana:
+        url: https://grafana.prod.tumogroup.com
+        lokiDatasourceUid: P8E80F9AEF21F6940

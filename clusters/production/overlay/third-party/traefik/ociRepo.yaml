@@ -1,8 +1,0 @@
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-  name: traefik
-  namespace: flux-system
-spec:
-  ref:
-    tag: ${TRAEFIK_VERSION} # Set in postBuild production
