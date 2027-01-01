@@ -4,10 +4,6 @@ metadata:
   name: emqx
   namespace: emqx
 spec:
-  chart:
-    spec:
-      chart: emqx
-      version: ${EMQX_VERSION} # Set in postBuild production
   values:
     recreatePods: true
     emqxConfig:

@@ -25,7 +25,7 @@ spec:
           memory: "128Mi"
     prometheus:
       prometheusSpec:
-        retention: 60d # default
+        retention: 60d
         serviceMonitorSelectorNilUsesHelmValues: false
         storageSpec:
           volumeClaimTemplate:
@@ -34,7 +34,7 @@ spec:
               accessModes: ["ReadWriteOnce"]
               resources:
                 requests:
-                  storage: 50Gi # default 50Gi
+                  storage: 50Gi
         # Lets the descheduler StorageHeal profile evict Prometheus when its volume fails.
         podMetadata:
           labels:
@@ -63,7 +63,7 @@ spec:
                   wait
                 done
             # Gives a slow volume attach up to three minutes for the first heartbeat.
-            startupProbe:
+            startupProbe: &storageCheckStartupProbe
               exec:
                 command:
                   - sh
@@ -71,7 +71,7 @@ spec:
                   - find /run/storage-check/heartbeat -mmin -2 | grep -q .
               periodSeconds: 10
               failureThreshold: 18
-            livenessProbe:
+            livenessProbe: &storageCheckLivenessProbe
               exec:
                 command:
                   - sh
@@ -80,14 +80,14 @@ spec:
               periodSeconds: 30
               timeoutSeconds: 5
               failureThreshold: 2
-            resources:
+            resources: &storageCheckResources
               requests:
                 cpu: 20m
                 memory: 16Mi
               limits:
                 cpu: 20m
                 memory: 16Mi
-            securityContext:
+            securityContext: &storageCheckSecurityContext
               runAsUser: 1000
               runAsGroup: 2000
               runAsNonRoot: true
@@ -139,7 +139,7 @@ spec:
               accessModes: ["ReadWriteOnce"]
               resources:
                 requests:
-                  storage: 512Mi # default 50Gi
+                  storage: 512Mi
         # Lets the descheduler StorageHeal profile evict Alertmanager when its volume fails.
         podMetadata:
           labels:
@@ -167,40 +167,10 @@ spec:
                   sleep 30 &
                   wait
                 done
-            # Gives a slow volume attach up to three minutes for the first heartbeat.
-            startupProbe:
-              exec:
-                command:
-                  - sh
-                  - -c
-                  - find /run/storage-check/heartbeat -mmin -2 | grep -q .
-              periodSeconds: 10
-              failureThreshold: 18
-            livenessProbe:
-              exec:
-                command:
-                  - sh
-                  - -c
-                  - find /run/storage-check/heartbeat -mmin -2 | grep -q .
-              periodSeconds: 30
-              timeoutSeconds: 5
-              failureThreshold: 2
-            resources:
-              requests:
-                cpu: 20m
-                memory: 16Mi
-              limits:
-                cpu: 20m
-                memory: 16Mi
-            securityContext:
-              runAsUser: 1000
-              runAsGroup: 2000
-              runAsNonRoot: true
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
+            startupProbe: *storageCheckStartupProbe
+            livenessProbe: *storageCheckLivenessProbe
+            resources: *storageCheckResources
+            securityContext: *storageCheckSecurityContext
             volumeMounts:
               - name: alertmanager-prometheus-operator-alertmanager-db
                 mountPath: /alertmanager

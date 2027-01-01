@@ -155,11 +155,16 @@ jobs:
             exit 1
           fi
 
-      - name: Check every chart version was patched
+      - name: Check every chart source has a version
         run: |
           set -euo pipefail
-          if grep -nE "(version|tag): xx" "${RUNNER_TEMP}"/rendered/*.yaml; then
-            echo "::error::A chart source reached the cluster without a patched version"
+          bad=$(yq eval-all '
+            select(.kind == "HelmRelease" and .spec.chart != null)
+            | select((.spec.chart.spec.version // "") | test("^v?[0-9]+[.][0-9]+[.][0-9]+([-+][0-9A-Za-z.-]+)?$") | not)
+            | .metadata.namespace + "/" + .metadata.name
+          ' "${RUNNER_TEMP}"/rendered/*.yaml)
+          if [ -n "${bad}" ]; then
+            echo "::error::HelmRelease without a plain chart version: ${bad}"
             exit 1
           fi
           # Every OCIRepository must point at one chart version.

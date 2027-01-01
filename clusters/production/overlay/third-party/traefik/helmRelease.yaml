@@ -31,7 +31,7 @@ spec:
       plugins:
         bouncer:
           moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
-          version: ${CROWDSEC_BOUNCER_PLUGIN_VERSION} # Set in postBuild production
+          version: ${CROWDSEC_BOUNCER_PLUGIN_VERSION}
     resources:
       limits:
         memory: 1024Mi

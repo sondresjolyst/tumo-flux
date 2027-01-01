@@ -14,7 +14,3 @@ spec:
   install:
     remediation:
       retries: 3
-  # valuesFrom:
-  # - kind: ConfigMap
-  #   name: metallb-config
-  #   valuesKey: values.yaml # This is the default, but best to be explicit for clarity

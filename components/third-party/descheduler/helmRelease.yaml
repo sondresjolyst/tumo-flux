@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: descheduler
-      version: xx # Set by flux patch
+      version: ${DESCHEDULER_VERSION}
       sourceRef:
         kind: HelmRepository
         name: descheduler

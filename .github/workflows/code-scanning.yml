@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Run every Wednesday at 00:00 UTC.
+    # Run every Wednesday at 00:00 Oslo time.
     - cron: 0 0 * * 3
       timezone: "Europe/Oslo"
 

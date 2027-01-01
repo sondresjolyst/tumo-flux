@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: home-assistant
-      version: ${HOME_ASSISTANT_VERSION_ET} # Set in postBuild production
+      version: ${HOME_ASSISTANT_VERSION_ET}
       sourceRef:
         kind: HelmRepository
         name: home-assistant

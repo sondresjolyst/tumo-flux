@@ -82,7 +82,8 @@ function oci_sources() {
             echo "${url} ${template}"
         fi
     done < <(grep -rlE --include '*.yaml' "^    tag: [A-Za-z0-9._-]*\\$\\{${key}\\}" \
-        "${GITHUB_WORKSPACE}/clusters/${SOURCE_CLUSTER}" | xargs -r grep -l '^kind: OCIRepository$')
+        "${GITHUB_WORKSPACE}/components" "${GITHUB_WORKSPACE}/clusters/${SOURCE_CLUSTER}" |
+        xargs -r grep -l '^kind: OCIRepository$')
 }
 
 # Succeed when the tag exists in the OCI repository, pulling anonymously.

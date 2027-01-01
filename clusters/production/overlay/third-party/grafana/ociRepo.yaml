@@ -1,8 +1,0 @@
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-  name: grafana
-  namespace: flux-system
-spec:
-  ref:
-    tag: ${GRAFANA_VERSION} # Set in postBuild production

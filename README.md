@@ -4,7 +4,8 @@
 
 The `flux-system` Kustomization applies `clusters/production`. That holds the
 Flux components, the `cluster-versions` ConfigMap in
-`clusters/production/versions.yaml` and three layer Kustomizations defined in
+`clusters/production/versions.yaml`, the `cluster-settings` ConfigMap in
+`clusters/production/settings.yaml` and three layer Kustomizations defined in
 `clusters/production/layers.yaml`:
 
 1. `infrastructure-controllers` applies `clusters/production/infrastructure/controllers`.
@@ -13,8 +14,15 @@ Flux components, the `cluster-versions` ConfigMap in
    after the controllers are ready.
 3. `apps` applies `clusters/production/apps` after the configs are ready.
 
-Each layer substitutes `${VARIABLE}` from the `cluster-versions` and
-`tumo-flux-config` ConfigMaps.
+Each layer substitutes `${VARIABLE}` from the `cluster-versions`,
+`cluster-settings` and `tumo-flux-config` ConfigMaps.
+
+The manifests live in `components`. Our own apps are in `components/apps`.
+Everything else is in `components/third-party`. What only production sets
+lives in `clusters/production/overlay`, with the same two folders. A layer
+lists component folders as resources and overlay files as patches.
+`components/prune-disabled` keeps Flux from deleting namespaces and volumes.
+All three layers use it.
 
 ## Adding a version variable
 
@@ -23,12 +31,60 @@ Each layer substitutes `${VARIABLE}` from the `cluster-versions` and
    The URL comment lets the update workflow find and bump the version.
    Add `max-minor-step=N` after an ArtifactHub URL to bump at most N minor
    versions at a time.
-2. Use `${MY_CHART_VERSION}` in a manifest that one of the layers applies.
+2. Use `${MY_CHART_VERSION}` in the chart source under `components` or in the
+   overlay. That is `spec.ref.tag` of an OCIRepository or
+   `spec.chart.spec.version` of a HelmRelease.
 
-Both changes can merge in one PR. The layers read the ConfigMap on every
-reconcile, so no manual patch is needed. Leave the value unquoted, because
-the update workflow rewrites it as plain text. CI fails if YAML would read it
-as a number, such as `1.2`.
+Merge step 1 in its own PR first and let Flux apply it. Then merge step 2. A
+layer that builds before the key exists fills in an empty value. Leave the
+value unquoted, because the update workflow rewrites it as plain text. CI
+fails if YAML would read it as a number, such as `1.2`.
+
+## Adding an app
+
+An app of our own with a dev and a prod release, such as `garge-api` in the
+product `garge`:
+
+1. Put the HelmRelease in `components/apps/<app>` with a `kustomization.yaml`
+   that lists it. Give it no namespace.
+2. List `../../<app>` under `resources` in
+   `components/apps/<product>/dev/kustomization.yaml` and in
+   `prod/kustomization.yaml`. These set the namespace. A new product also
+   needs a `namespace.yaml`, a `kustomization.yaml` that lists it with `dev`
+   and `prod`, and a line under `resources` in
+   `clusters/production/apps/kustomization.yaml`.
+3. Put the production values in `clusters/production/overlay/apps/<app>`.
+   `helmRelease.yaml` holds what dev and prod share. `helmRelease-dev.yaml`
+   and `helmRelease-prod.yaml` hold what differs. List them under `patches`
+   in `clusters/production/apps/kustomization.yaml`.
+4. Add the chart version as described above.
+5. Add a new namespace to `clusters/production/notifications.yaml`. CI fails
+   without it.
+
+## Storage classes
+
+Four democratic-csi releases provision volumes on the NAS. Each has one
+StorageClass and one config secret, which must exist before the release
+installs.
+
+- `nfs` comes from the first release, `democratic-csi`. Its datasets stay on
+  the NAS when a PVC is deleted. Its config secret is `api-key-secret`.
+- `nfs-scratch` comes from the second release, `democratic-csi-scratch`. Its
+  datasets have ZFS sync turned off, which makes small writes fast. Use it
+  only for data that can be lost. Its config secret `api-key-secret-scratch`
+  comes from `scripts/democratic-csi/bootstrap.sh` in tumo-platform.
+- `iscsi-scratch` comes from the third release, `democratic-csi-iscsi`, with
+  the `freenas-api-iscsi` driver. Use it only for data that can be lost. Its
+  config secret `api-key-secret-iscsi` comes from a tumo-platform bootstrap
+  script. The nodes need the iSCSI initiator, which Ubuntu ships.
+- `iscsi` comes from the fourth release, `democratic-csi-iscsi-persistent`,
+  with the same driver, portal and initiator group. It is for data worth
+  keeping. Its zvols keep the ZFS default sync and stay on the NAS when a PVC
+  is deleted. Its config secret `api-key-secret-iscsi-persistent` comes from
+  the same bootstrap script.
+- Both iSCSI releases log in with CHAP. The user and secret come from the
+  Secret `iscsi-chap`, which the same bootstrap script writes. Both releases
+  fail to reconcile until it exists.
 
 ## GitHub Actions runners
 
@@ -55,28 +111,8 @@ repos.
 - Each runner pod gets an iSCSI block volume from the `iscsi-scratch`
   StorageClass at `/home/runner/_work`. The node formats it ext4. It is
   created when the job's pod is scheduled and deleted with the pod. Local disk
-  only holds the container layer and logs.
-- `iscsi-scratch` comes from a third democratic-csi release,
-  `democratic-csi-iscsi`, with the `freenas-api-iscsi` driver. Use it only for
-  data that can be lost. Its config secret `api-key-secret-iscsi` comes from a
-  tumo-platform bootstrap script. It must exist before `democratic-csi-iscsi`
-  installs. The nodes need the iSCSI initiator, which Ubuntu ships.
-- `iscsi` comes from a fourth democratic-csi release,
-  `democratic-csi-iscsi-persistent`, with the same driver, portal and
-  initiator group. It is for data worth keeping. Its zvols keep the ZFS
-  default sync and stay on the NAS when a PVC is deleted. Its config secret
-  `api-key-secret-iscsi-persistent` comes from the same bootstrap script. It
-  must exist before `democratic-csi-iscsi-persistent` installs. The runners do
-  not use it.
-- Both iSCSI releases log in with CHAP. The user and secret come from the
-  Secret `iscsi-chap`, which the same bootstrap script writes. Both releases
-  fail to reconcile until it exists.
-- `nfs-scratch` comes from a second democratic-csi release,
-  `democratic-csi-scratch`. Its datasets have ZFS sync turned off, which makes
-  small writes fast. Use it only for data that can be lost. Its config secret
-  `api-key-secret-scratch` comes from `scripts/democratic-csi/bootstrap.sh` in
-  tumo-platform. It must exist before `democratic-csi-scratch` installs. The
-  runners no longer use it.
+  only holds the container layer and logs. The runners use no other
+  StorageClass.
 - The runner puts `/tmp`, the tool cache and the Gradle, npm, XDG and Android
   SDK caches on the work volume, through mounts and environment variables.
   Workflows need no settings for it.

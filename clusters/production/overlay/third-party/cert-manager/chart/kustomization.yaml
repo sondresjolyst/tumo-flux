@@ -4,5 +4,4 @@ kind: Kustomization
 resources:
   - ../../../../../../components/third-party/cert-manager/chart
 patches:
-  - path: ociRepo.yaml
   - path: helmRelease.yaml

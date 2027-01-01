@@ -13,7 +13,7 @@ spec:
   chart:
     spec:
       chart: tigera-operator
-      version: xx # Set by flux patch
+      version: ${CALICO_VERSION}
       sourceRef:
         kind: HelmRepository
         name: projectcalico
@@ -49,7 +49,7 @@ spec:
       calicoNetwork:
         bgp: Enabled
         ipPools:
-          - cidr: 192.169.0.0/16
+          - cidr: ${POD_CIDR}
             blockSize: 26
             encapsulation: IPIP
             natOutgoing: Enabled

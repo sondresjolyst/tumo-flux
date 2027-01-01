@@ -1,8 +1,0 @@
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-  name: reflector
-  namespace: flux-system
-spec:
-  ref:
-    tag: ${REFLECTOR_VERSION} # Set in postBuild production

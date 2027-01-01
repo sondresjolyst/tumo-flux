@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: emqx
-      version: xx # Set by flux patch
+      version: ${EMQX_VERSION}
       sourceRef:
         kind: HelmRepository
         name: emqx

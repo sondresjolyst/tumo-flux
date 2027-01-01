@@ -106,7 +106,7 @@ spec:
             whitelist:
               reason: cluster pod network
               cidr:
-                - "192.169.0.0/16"
+                - "${POD_CIDR}"
           # Temporary. Remove once the app requests images with a .webp extension.
           # Marks extensionless image requests as static so only the crawl scenario skips them.
           # Parsers in a stage run in file name order, so this name must sort after http-logs.yaml.
@@ -128,7 +128,7 @@ spec:
               allowed_ranges:
                 - "127.0.0.1/32"
                 - "192.168.0.0/16"
-                - "192.169.0.0/16"
+                - "${POD_CIDR}"
                 - "10.0.0.0/8"
                 - "172.16.0.0/12"
     lapi:
