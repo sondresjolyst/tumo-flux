@@ -16,7 +16,7 @@ spec:
     kind: ClusterIssuer
     name: ${CERT_ISSUER}
   duration: 2160h # 90d
-  renewBefore: 762h # 32d. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
+  renewBefore: 762h # 31d 18h. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
   commonName: "*.${dnsZone}"
   dnsNames:
   - "*.${dnsZone}"
@@ -36,7 +36,7 @@ spec:
     kind: ClusterIssuer
     name: ${CERT_ISSUER}
   duration: 2160h # 90d
-  renewBefore: 762h # 32d. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
+  renewBefore: 762h # 31d 18h. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
   commonName: "canmodi.com"
   dnsNames:
   - "canmodi.com"
@@ -61,7 +61,7 @@ spec:
     kind: ClusterIssuer
     name: ${CERT_ISSUER}
   duration: 2160h # 90d
-  renewBefore: 762h # 32d. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
+  renewBefore: 762h # 31d 18h. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
   commonName: "garge.no"
   dnsNames:
   - "garge.no"
@@ -84,7 +84,7 @@ spec:
     kind: ClusterIssuer
     name: ${CERT_ISSUER}
   duration: 2160h # 90d
-  renewBefore: 762h # 32d. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
+  renewBefore: 762h # 31d 18h. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
   commonName: "nstuning.no"
   dnsNames:
   - "nstuning.no"
@@ -107,7 +107,7 @@ spec:
     kind: ClusterIssuer
     name: ${CERT_ISSUER}
   duration: 2160h # 90d
-  renewBefore: 762h # 32d. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
+  renewBefore: 762h # 31d 18h. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
   commonName: "altinnendata.no"
   dnsNames:
   - "altinnendata.no"
@@ -130,7 +130,7 @@ spec:
     kind: ClusterIssuer
     name: ${CERT_ISSUER}
   duration: 2160h # 90d
-  renewBefore: 762h # 32d. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
+  renewBefore: 762h # 31d 18h. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
   commonName: "sjolystinnovation.no"
   dnsNames:
   - "sjolystinnovation.no"
@@ -153,7 +153,7 @@ spec:
     kind: ClusterIssuer
     name: ${CERT_ISSUER}
   duration: 2160h # 90d
-  renewBefore: 762h # 32d. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
+  renewBefore: 762h # 31d 18h. Let's Encrypt will email an alert if 30d remain and cert has not been renewed.
   commonName: "julalan.no"
   dnsNames:
   - "julalan.no"

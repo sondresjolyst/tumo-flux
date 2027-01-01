@@ -4,15 +4,11 @@ metadata:
   name: loki
   namespace: monitor
 spec:
-  releaseName: loki
   chartRef:
     kind: OCIRepository
     name: loki
     namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3
   values:
     deploymentMode: SingleBinary
     loki:

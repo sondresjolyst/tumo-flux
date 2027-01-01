@@ -4,15 +4,6 @@ metadata:
   name: metrics-server
   namespace: kube-system
 spec:
-  releaseName: metrics-server
   values:
-    apiService:
-      create: true
-      insecureSkipTLSVerify: true
     args:
       - --kubelet-insecure-tls
-  interval: 5m
-  timeout: 5m
-  install:
-    remediation:
-      retries: 3

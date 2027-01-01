@@ -25,6 +25,7 @@ spec:
             access: proxy
             isDefault: false
           - name: Prometheus
+            uid: PBFA97CFB590B2093
             type: prometheus
             url: http://prometheus-operator-prometheus.monitor.svc.cluster.local:9090
             access: proxy
