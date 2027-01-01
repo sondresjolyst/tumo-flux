@@ -39,9 +39,11 @@ data:
   LIBRETRANSLATE_VERSION: v1.11.0 # https://github.com/LibreTranslate/LibreTranslate/releases
   METALLB_VERSION: 0.16.2 # https://artifacthub.io/packages/helm/metallb/metallb
   METRICS_VERSION: 3.14.0 # https://artifacthub.io/packages/helm/metrics-server/metrics-server
+  METRICS_SERVER_VERSION: 3.14.0 # https://artifacthub.io/packages/helm/metrics-server/metrics-server
   MINECRAFT_VERSION: 5.4.2 # https://artifacthub.io/packages/helm/minecraft-server-charts/minecraft
   LOKI_VERSION: 22.8.3 # https://artifacthub.io/packages/helm/grafana-community/loki
   PROMETHEUS_VERSION: 97.3.1 # https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack
+  KUBE_PROMETHEUS_STACK_VERSION: 97.3.1 # https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack
   ALLOY_VERSION: 1.17.0 # https://artifacthub.io/packages/helm/grafana/alloy
   TRAEFIK_VERSION: 43.4.0 # https://artifacthub.io/packages/helm/traefik/traefik
   CROWDSEC_VERSION: 0.24.3 # https://artifacthub.io/packages/helm/crowdsec/crowdsec
