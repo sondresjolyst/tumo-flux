@@ -47,6 +47,8 @@ spec:
       - kind: ConfigMap
         name: cluster-versions
       - kind: ConfigMap
+        name: cluster-settings
+      - kind: ConfigMap
         name: tumo-flux-config
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -69,6 +71,8 @@ spec:
     substituteFrom:
       - kind: ConfigMap
         name: cluster-versions
+      - kind: ConfigMap
+        name: cluster-settings
       - kind: ConfigMap
         name: tumo-flux-config
 ---
@@ -111,5 +115,7 @@ spec:
     substituteFrom:
       - kind: ConfigMap
         name: cluster-versions
+      - kind: ConfigMap
+        name: cluster-settings
       - kind: ConfigMap
         name: tumo-flux-config
