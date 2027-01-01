@@ -1,5 +1,4 @@
-# The ingress host is written once per namespace, in hosts[0].host of helmRelease-dev.yaml and helmRelease-prod.yaml.
-# These replacements copy it to every place that has to match.
+# Copies the prod ingress host, hosts[0].host of helmRelease-prod.yaml, to the redirect that has to match it.
 - source:
     kind: HelmRelease
     name: nstuning-app

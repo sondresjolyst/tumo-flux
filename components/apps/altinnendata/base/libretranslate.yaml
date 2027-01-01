@@ -31,7 +31,7 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 1032
-        runAsGroup: 1032
+        runAsGroup: 65534
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -50,22 +50,25 @@ spec:
           volumeMounts:
             - name: models
               mountPath: /home/libretranslate/.local/share
+          # At first start the image downloads its models to the empty volume before it opens the port.
+          startupProbe:
+            httpGet:
+              path: /languages
+              port: http
+            periodSeconds: 15
+            failureThreshold: 80
           readinessProbe:
             httpGet:
               path: /languages
               port: http
-            # The image ships no models, so an empty volume is filled before it answers.
-            initialDelaySeconds: 30
             periodSeconds: 15
-            failureThreshold: 40
           livenessProbe:
             httpGet:
               path: /languages
               port: http
-            # Twice the readiness allowance, so filling an empty volume is not cut short.
-            initialDelaySeconds: 30
             periodSeconds: 15
-            failureThreshold: 80
+            timeoutSeconds: 5
+            failureThreshold: 6
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
