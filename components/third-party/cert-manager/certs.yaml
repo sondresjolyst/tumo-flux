@@ -8,10 +8,6 @@ spec:
     - name: cert-manager
   interval: 5m
   path: "./components/third-party/cert-manager/certs"
-  postBuild:
-    substituteFrom:
-      - kind: Secret
-        name: cert-manager-certificate-values
   prune: true
   sourceRef:
     kind: GitRepository
