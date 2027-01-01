@@ -4,22 +4,6 @@ on:
     - cron: "30 22 * * *"
       timezone: "Europe/Oslo"
   workflow_dispatch:
-    inputs:
-      sourceCluster:
-        description: "Source cluster"
-        required: false
-        type: choice
-        options:
-          - "production"
-        default: "production"
-
-      destinationCluster:
-        description: "Destination cluster"
-        required: false
-        type: choice
-        options:
-          - "production"
-        default: "production"
 
 permissions: {}
 
@@ -31,37 +15,22 @@ jobs:
       contents: write
       pull-requests: write
 
+    env:
+      PR_BRANCH: chore/automatic-version-update-production
+
     steps:
-      - name: checkout
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set environments
-        run: |
-          PR_BRANCH_TEMP="automatic-version-update"
-          PR_NAME_TEMP="automatic pull request"
-          destinationCluster="${DESTINATION_CLUSTER}"
-
-          if [ -z $destinationCluster ]; then
-            destinationCluster="production"
-          fi
-
-          echo "PR_BRANCH=chore/${PR_BRANCH_TEMP}-${destinationCluster}" >> $GITHUB_ENV
-          echo "PR_NAME=chore(${destinationCluster}): ${PR_NAME_TEMP}" >> $GITHUB_ENV
-        env:
-          DESTINATION_CLUSTER: ${{ inputs.destinationCluster }}
 
       - name: Check version
         id: checkversion
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SOURCE_CLUSTER: ${{ inputs.sourceCluster }}
-          DESTINATION_CLUSTER: ${{ inputs.destinationCluster }}
         run: bash .github/workflows/scripts/update_components.sh
 
       - name: Create PR
-        if: ${{ steps.checkversion.outputs.numberOfChanges > 0 }}
+        if: ${{ steps.checkversion.outputs.changed == 'true' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_BRANCH: ${{ env.PR_BRANCH }}
-          PR_NAME: ${{ env.PR_NAME }}
+          PR_TITLE: "chore(production): automatic pull request"
         run: bash .github/workflows/scripts/create_pr.sh

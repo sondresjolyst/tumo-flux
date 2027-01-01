@@ -30,14 +30,29 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install kustomize and flux
+      - name: Install kustomize, flux and kubeconform
         run: |
-          mkdir -p "${RUNNER_TEMP}/bin"
-          curl -fsSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}/kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" \
-            | tar -xz -C "${RUNNER_TEMP}/bin" kustomize
-          curl -fsSL "https://github.com/fluxcd/flux2/releases/download/${FLUX_VERSION}/flux_${FLUX_VERSION#v}_linux_amd64.tar.gz" \
-            | tar -xz -C "${RUNNER_TEMP}/bin" flux
-          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+          set -euo pipefail
+          bin="${RUNNER_TEMP}/bin"
+          downloads="${RUNNER_TEMP}/downloads"
+          mkdir -p "${bin}" "${downloads}"
+
+          # install <release url> <archive> <checksum file> <binary>
+          install() {
+            local base="$1" archive="$2" checksums="$3" binary="$4"
+            curl -fsSL -o "${downloads}/${archive}" "${base}/${archive}"
+            curl -fsSL -o "${downloads}/${checksums}" "${base}/${checksums}"
+            (cd "${downloads}" && grep " ${archive}\$" "${checksums}" | sha256sum --check --strict)
+            tar -xzf "${downloads}/${archive}" -C "${bin}" "${binary}"
+          }
+
+          install "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}" \
+            "kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" checksums.txt kustomize
+          install "https://github.com/fluxcd/flux2/releases/download/${FLUX_VERSION}" \
+            "flux_${FLUX_VERSION#v}_linux_amd64.tar.gz" "flux_${FLUX_VERSION#v}_checksums.txt" flux
+          install "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}" \
+            kubeconform-linux-amd64.tar.gz CHECKSUMS kubeconform
+          echo "${bin}" >> "${GITHUB_PATH}"
 
       - name: Build every kustomization
         run: |
@@ -63,6 +78,24 @@ jobs:
           ks="${RUNNER_TEMP}/ks"
           mkdir -p "${rendered}" "${ks}"
 
+          # A dry run cannot read the ConfigMaps a Kustomization substitutes
+          # from, so their data is inlined. The tumo-flux-config values come
+          # from the environment.
+          # inline_substitutions <name> <file with the Kustomization> <ConfigMap file>...
+          inline_substitutions() {
+            local name="$1" source="$2"
+            shift 2
+            NAME="${name}" CONFIGMAPS="$*" yq eval-all '
+              select(.apiVersion == "kustomize.toolkit.fluxcd.io/v1" and .kind == "Kustomization" and .metadata.name == strenv(NAME))
+              | del(.spec.postBuild.substituteFrom)
+              | .spec.postBuild.substitute = ((strenv(CONFIGMAPS) | split(" ") | .[] as $file ireduce ({}; . + load($file).data)) + {
+                  "clusterName": strenv(CLUSTER_NAME),
+                  "clusterType": strenv(CLUSTER_TYPE),
+                  "dnsZone": strenv(DNS_ZONE)
+                })
+            ' "${source}"
+          }
+
           printf 'apiVersion: kustomize.toolkit.fluxcd.io/v1\nkind: Kustomization\nmetadata:\n  name: flux-system\n  namespace: flux-system\nspec:\n  path: ./clusters/production\n' \
             > "${ks}/flux-system.yaml"
           flux build kustomization flux-system \
@@ -72,19 +105,10 @@ jobs:
 
           # Each layer is built from its own spec in layers.yaml, so its patches
           # apply. It substitutes from the cluster-versions, cluster-settings and
-          # tumo-flux-config ConfigMaps. A dry run cannot read them, so inline their
-          # data.
+          # tumo-flux-config ConfigMaps.
           while read -r name path; do
-            NAME="${name}" yq eval-all '
-              select(.kind == "Kustomization" and .metadata.name == strenv(NAME))
-              | del(.spec.postBuild.substituteFrom)
-              | .spec.postBuild.substitute = (load("clusters/production/versions.yaml").data
-                + load("clusters/production/settings.yaml").data + {
-                  "clusterName": strenv(CLUSTER_NAME),
-                  "clusterType": strenv(CLUSTER_TYPE),
-                  "dnsZone": strenv(DNS_ZONE)
-                })
-            ' clusters/production/layers.yaml > "${ks}/${name}.yaml"
+            inline_substitutions "${name}" clusters/production/layers.yaml \
+              clusters/production/versions.yaml clusters/production/settings.yaml > "${ks}/${name}.yaml"
             test -s "${ks}/${name}.yaml" || {
               echo "::error::No Kustomization named ${name} in clusters/production/layers.yaml"
               exit 1
@@ -101,17 +125,11 @@ jobs:
           apps ./clusters/production/apps
           EOF
 
-          # The cert-manager chart is applied by a child Kustomization with its own
-          # substitutions. Build it from its rendered spec, with the data inlined.
-          yq eval '
-            select(.apiVersion == "kustomize.toolkit.fluxcd.io/v1" and .kind == "Kustomization" and .metadata.name == "cert-manager")
-            | del(.spec.postBuild.substituteFrom)
-            | .spec.postBuild.substitute = (load("clusters/production/versions.yaml").data + {
-                "clusterName": strenv(CLUSTER_NAME),
-                "clusterType": strenv(CLUSTER_TYPE),
-                "dnsZone": strenv(DNS_ZONE)
-              })
-          ' "${rendered}/infrastructure-controllers.yaml" > "${ks}/cert-manager.yaml"
+          # The cert-manager chart is applied by a child Kustomization that
+          # substitutes from cluster-versions and tumo-flux-config. Build it from
+          # its rendered spec.
+          inline_substitutions cert-manager "${rendered}/infrastructure-controllers.yaml" \
+            clusters/production/versions.yaml > "${ks}/cert-manager.yaml"
           test -s "${ks}/cert-manager.yaml" || {
             echo "::error::No cert-manager Kustomization in the infrastructure-controllers render"
             exit 1
@@ -125,14 +143,6 @@ jobs:
 
       - name: Validate rendered manifests against schemas
         run: |
-          set -euo pipefail
-          dir="${RUNNER_TEMP}/kubeconform"
-          mkdir -p "${dir}"
-          base="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}"
-          curl -fsSL -o "${dir}/kubeconform-linux-amd64.tar.gz" "${base}/kubeconform-linux-amd64.tar.gz"
-          curl -fsSL -o "${dir}/CHECKSUMS" "${base}/CHECKSUMS"
-          (cd "${dir}" && grep ' kubeconform-linux-amd64.tar.gz$' CHECKSUMS | sha256sum --check --strict)
-          tar -xzf "${dir}/kubeconform-linux-amd64.tar.gz" -C "${RUNNER_TEMP}/bin" kubeconform
           # The flux-system render carries the Flux CRDs, which have no schema.
           # Any other kind without a schema fails the check.
           kubeconform \
@@ -146,12 +156,18 @@ jobs:
 
       - name: Check every version is a string
         run: |
+          set -euo pipefail
           # ConfigMap data only takes strings. Quoting is not an option because
-          # the update script rewrites the raw value.
-          if sed -n '/^data:/,$p' clusters/production/versions.yaml | tail -n +2 \
-            | awk '{ print $1, ($2 ~ /^#/ ? "" : $2) }' \
-            | grep -Ei ' ([-+]?([0-9_]+|[0-9_]*\.[0-9_]+|[0-9_]+\.[0-9_]*)([e][-+]?[0-9]+)?|0x[0-9a-f]+|true|false|yes|no|y|n|on|off|null|~)?$'; then
-            echo "::error::versions.yaml has a value that YAML reads as a number, a boolean or null"
+          # the update script rewrites the raw value. yq reads the YAML 1.1
+          # booleans and odd spellings such as tRuE as strings, so an unquoted
+          # one is matched by word.
+          bad=$(yq eval '
+            .data | to_entries
+            | map(select(.value | (tag != "!!str" or (style == "" and test("(?i)^(y|n|yes|no|on|off|true|false|null)$")))))
+            | map(.key) | join(" ")
+          ' clusters/production/versions.yaml)
+          if [ -n "${bad}" ]; then
+            echo "::error::versions.yaml has a value that YAML reads as a number, a boolean or null: ${bad}"
             exit 1
           fi
 
