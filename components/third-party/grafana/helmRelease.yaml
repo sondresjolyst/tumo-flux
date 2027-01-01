@@ -38,7 +38,3 @@ spec:
               path: /var/lib/grafana/dashboards/platform
     dashboardsConfigMaps:
       platform: grafana-dashboards-platform
-  valuesFrom:
-  - kind: Secret
-    name: grafana-helm-secret
-    valuesKey: config
