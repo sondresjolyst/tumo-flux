@@ -10,6 +10,3 @@ spec:
     namespace: flux-system
   interval: 15m
   timeout: 5m
-  install:
-    remediation:
-      retries: 3

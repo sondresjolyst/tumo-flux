@@ -21,7 +21,3 @@ spec:
   values:
     crds:
       enabled: true
-    global:
-      rbac:
-        create: true
-    podLabels: { aadpodidbinding: certman-label }
