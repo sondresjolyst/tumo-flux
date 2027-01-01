@@ -26,7 +26,7 @@ spec:
 
             selectors {
               role  = "pod"
-              field = "spec.nodeName=" + coalesce(sys.env("HOSTNAME"), constants.hostname)
+              field = "spec.nodeName=" + sys.env("HOSTNAME")
             }
           }
 
@@ -115,7 +115,7 @@ spec:
             matches    = "_TRANSPORT=kernel"
             labels     = {
               job  = "node-kernel",
-              node = coalesce(sys.env("HOSTNAME"), constants.hostname),
+              node = sys.env("HOSTNAME"),
             }
             forward_to = [loki.write.default.receiver]
           }
@@ -125,6 +125,13 @@ spec:
               url = "http://loki.monitor.svc.cluster.local:3100/loki/api/v1/push"
             }
           }
+      resources:
+        requests:
+          cpu: 500m
+          memory: 512Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
       securityContext:
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: true
@@ -138,9 +145,6 @@ spec:
             mountPath: /tmp/alloy
           - name: journal-var
             mountPath: /var/log/journal
-            readOnly: true
-          - name: journal-run
-            mountPath: /run/log/journal
             readOnly: true
           # The journal reader opens only the files of the machine ID it finds here.
           - name: machine-id
@@ -160,17 +164,9 @@ spec:
             hostPath:
               path: /var/log/journal
               type: Directory
-          - name: journal-run
-            hostPath:
-              path: /run/log/journal
-              type: Directory
           - name: machine-id
             hostPath:
               path: /etc/machine-id
               type: File
-    resources:
-      requests:
-        cpu: "50m"
-        memory: "128Mi"
     serviceMonitor:
       enabled: true

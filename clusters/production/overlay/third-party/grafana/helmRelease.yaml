@@ -307,7 +307,6 @@ spec:
                     Near the limit, new connections from every app on the server are refused. The
                     tumo-platform postgresql bootstrap sets a connection limit on each user it creates.
                     Check pg_stat_activity on the server for the user that holds the most.
-          # Kernel messages from the node journals, sent by the alloy DaemonSet.
           - orgId: 1
             name: nodes
             folder: Platform
@@ -346,15 +345,10 @@ spec:
                   app: node
                   severity: critical
                 annotations:
-                  summary: >-
-                    {{`{{ $labels.node }}`}} logged an e1000e Detected Hardware Unit Hang. Check the
-                    link speed with ethtool eno1 and the error counters with ethtool -S eno1, then the
-                    cable as in the tumo-platform ansible/README.md section "e1000e TSO".
+                  summary: "{{`{{ $labels.node }}`}} logged an e1000e Detected Hardware Unit Hang."
                   description: >-
-                    After the hangs in December 2026 the link ran at 10 Mbit/s for hours, while
-                    node_network_speed_bytes still reported 1 Gbit/s. The uplink is eno1 on k8s-node2
-                    and enp0s25 on k8s-node1. Record the journalctl and ethtool output from that README
-                    section before a reboot.
+                    Check the link speed with ethtool <iface> and the error counters with
+                    ethtool -S <iface> on the node, then check the cable and switch port.
           # Backup alerts from pbs-exporter.
           # The query results are the thresholds in seconds or as a share of the datastore.
           # The stale rules skip retired guests. They are no longer backed up, and their old
