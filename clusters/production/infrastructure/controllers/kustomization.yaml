@@ -17,6 +17,7 @@ resources:
   - ../../../../components/third-party/metrics-server
   - ../../../../components/third-party/reflector
   - ../../../../components/third-party/traefik
+  - ../../overlay/third-party/metallb
 components:
   - ../../../../components/prune-disabled
 patches:

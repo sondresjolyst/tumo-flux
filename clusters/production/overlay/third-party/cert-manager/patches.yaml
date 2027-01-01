@@ -11,3 +11,14 @@ spec:
         name: cluster-versions
       - kind: ConfigMap
         name: tumo-flux-config
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: certs
+  namespace: flux-system
+spec:
+  postBuild:
+    substitute:
+      CERT_ISSUER: letsencrypt-prod
+      ACME_URL: https://acme-v02.api.letsencrypt.org/directory
