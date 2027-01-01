@@ -12,3 +12,5 @@ spec:
         name: garge
         namespace: flux-system
   interval: 5m
+  # A rolling update waits for an image pull, migrations and readiness while the old pod serves.
+  timeout: 10m
