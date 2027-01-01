@@ -4,7 +4,6 @@ metadata:
   name: bobby-api
   namespace: bobby-prod
 spec:
-  releaseName: bobby-api
   chart:
     spec:
       chart: bobby-api
@@ -14,9 +13,6 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3
   values:
     resources:
       requests:

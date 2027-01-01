@@ -5,21 +5,13 @@ metadata:
   namespace: tumo-issues-prod
 spec:
   values:
-    env:
-      - name: NEXTAUTH_SECRET
-        secretKeyRef:
-          key: NEXTAUTH_SECRET
-          name: tumo-issues-app-secrets
-      - name: NEXTAUTH_URL
-        secretKeyRef:
-          key: NEXTAUTH_URL
-          name: tumo-issues-app-secrets
-      - name: TUMO_ISSUES_API_JWT_SECRET
-        secretKeyRef:
-          key: TUMO_ISSUES_API_JWT_SECRET
-          name: tumo-issues-app-secrets
+    secretEnv:
+      - secretName: tumo-issues-app-secrets
+        keys:
+          - NEXTAUTH_SECRET
+          - NEXTAUTH_URL
+          - TUMO_ISSUES_API_JWT_SECRET
     ingress:
-      enabled: true
       className: traefik
       annotations:
         cert-manager.io/cluster-issuer: "letsencrypt-prod"
@@ -30,6 +22,3 @@ spec:
               pathType: Prefix
       tls:
         - secretName: tumo-issues-app-tls
-          hosts:
-            # Copied from hosts[0].host by replacements.yaml.
-            - set-by-replacement

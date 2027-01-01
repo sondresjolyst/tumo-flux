@@ -7,12 +7,6 @@
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
     - select:
-        kind: HelmRelease
-        name: treeclicker-api
-        namespace: treeclicker-dev
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
-    - select:
         kind: IngressRoute
         name: treeclicker-api-health
         namespace: treeclicker-dev
@@ -39,12 +33,6 @@
     namespace: treeclicker-prod
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
-    - select:
-        kind: HelmRelease
-        name: treeclicker-api
-        namespace: treeclicker-prod
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
     - select:
         kind: IngressRoute
         name: treeclicker-api-health

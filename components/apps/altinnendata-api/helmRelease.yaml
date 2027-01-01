@@ -3,7 +3,6 @@ kind: HelmRelease
 metadata:
   name: altinnendata-api
 spec:
-  releaseName: altinnendata-api
   chart:
     spec:
       chart: altinnendata-api
@@ -15,6 +14,3 @@ spec:
   interval: 5m
   # A rolling update waits for an image pull, migrations and readiness while the old pod serves.
   timeout: 10m
-  install:
-    remediation:
-      retries: 3

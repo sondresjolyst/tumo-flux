@@ -9,7 +9,6 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
-  releaseName: calico
   chart:
     spec:
       chart: tigera-operator
@@ -42,8 +41,6 @@ spec:
         - name: CALICO_API_GROUP
           value: projectcalico.org/v3
     installation:
-      enabled: true
-      kubernetesProvider: ""
       cni:
         type: Calico
       calicoNetwork:

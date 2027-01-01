@@ -5,47 +5,20 @@ metadata:
   name: garge-operator
 spec:
   values:
-    env:
-      - name: API__BASEURL
-        secretKeyRef:
-          key: API__BASEURL
-          name: garge-operator-secrets
-      - name: MQTT__BROKER
-        secretKeyRef:
-          key: MQTT__BROKER
-          name: garge-operator-secrets
-      - name: MQTT__PORT
-        secretKeyRef:
-          key: MQTT__PORT
-          name: garge-operator-secrets
-      - name: MQTT__USERNAME
-        secretKeyRef:
-          key: MQTT__USERNAME
-          name: garge-operator-secrets
-      - name: MQTT__PASSWORD
-        secretKeyRef:
-          key: MQTT__PASSWORD
-          name: garge-operator-secrets
-      - name: API__EMAIL
-        secretKeyRef:
-          key: API__EMAIL
-          name: garge-operator-secrets
-      - name: API__PASSWORD
-        secretKeyRef:
-          key: API__PASSWORD
-          name: garge-operator-secrets
-      - name: WEBHOOK__URL
-        secretKeyRef:
-          key: WEBHOOK__URL
-          name: garge-operator-secrets
-      - name: WEBHOOK__SECRET
-        secretKeyRef:
-          key: WEBHOOK__SECRET
-          name: garge-operator-secrets
+    secretEnv:
+      - secretName: garge-operator-secrets
+        keys:
+          - API__BASEURL
+          - MQTT__BROKER
+          - MQTT__PORT
+          - MQTT__USERNAME
+          - MQTT__PASSWORD
+          - API__EMAIL
+          - API__PASSWORD
+          - WEBHOOK__URL
+          - WEBHOOK__SECRET
     podLabels:
       logformat: serilog
-    image:
-      pullPolicy: Always
     resources:
       requests:
         memory: "256Mi"

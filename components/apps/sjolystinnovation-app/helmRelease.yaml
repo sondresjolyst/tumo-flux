@@ -3,7 +3,6 @@ kind: HelmRelease
 metadata:
   name: sjolystinnovation-app
 spec:
-  releaseName: sjolystinnovation-app
   chart:
     spec:
       chart: sjolystinnovation-app
@@ -13,6 +12,3 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3

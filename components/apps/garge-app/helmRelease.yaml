@@ -3,7 +3,6 @@ kind: HelmRelease
 metadata:
   name: garge-app
 spec:
-  releaseName: garge-app
   chart:
     spec:
       chart: garge-app
@@ -13,6 +12,3 @@ spec:
         name: garge
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3

@@ -4,7 +4,6 @@ metadata:
   name: crowdsec
   namespace: crowdsec
 spec:
-  releaseName: crowdsec
   chartRef:
     kind: OCIRepository
     name: crowdsec
@@ -12,13 +11,8 @@ spec:
   interval: 5m
   install:
     disableSchemaValidation: true
-    remediation:
-      retries: 3
   upgrade:
     disableSchemaValidation: true
-    cleanupOnFail: true
-    remediation:
-      retries: 3
   # /health answers even when a LAPI volume fails, and the chart takes no extra containers.
   # This sidecar writes to the data and config volumes, so a failing volume ends in
   # CrashLoopBackOff, which the descheduler heals.

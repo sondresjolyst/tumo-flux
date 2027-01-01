@@ -1,0 +1,10 @@
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: metallb-config
+  namespace: metallb-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  addresses:
+  - 192.168.1.190-192.168.1.200

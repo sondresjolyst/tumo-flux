@@ -4,7 +4,6 @@ metadata:
   name: democratic-csi
   namespace: democratic-csi
 spec:
-  releaseName: democratic-csi
   chartRef:
     kind: OCIRepository
     name: democratic-csi
@@ -16,6 +15,3 @@ spec:
         memory: "512Mi"
   interval: 15m
   timeout: 5m
-  install:
-    remediation:
-      retries: 3

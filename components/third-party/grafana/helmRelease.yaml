@@ -4,19 +4,11 @@ metadata:
   name: grafana
   namespace: monitor
 spec:
-  releaseName: grafana
   chartRef:
     kind: OCIRepository
     name: grafana
     namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3
-  upgrade:
-    remediation:
-      retries: 3
-    cleanupOnFail: true
   values:
     resources:
       requests:
@@ -26,10 +18,6 @@ spec:
     env:
       GF_DATABASE_TYPE: postgres
       GF_DATABASE_SSL_MODE: "require"
-      # GF_SERVER_ROOT_URL: ""                    # Set by secret
-      # GF_DATABASE_PASSWORD: ""                  # Set by secret
-      # GF_AUTH_GENERIC_OAUTH_CLIENT_ID: ""       # Set by secret
-      # GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ""   # Set by secret
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       # Bounded so two pods during a rolling update stay under the role connection limit.
       GF_DATABASE_MAX_OPEN_CONN: "10"
@@ -50,7 +38,3 @@ spec:
               path: /var/lib/grafana/dashboards/platform
     dashboardsConfigMaps:
       platform: grafana-dashboards-platform
-  valuesFrom:
-  - kind: Secret
-    name: grafana-helm-secret
-    valuesKey: config

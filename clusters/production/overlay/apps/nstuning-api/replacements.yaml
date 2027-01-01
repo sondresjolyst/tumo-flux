@@ -7,12 +7,6 @@
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
     - select:
-        kind: HelmRelease
-        name: nstuning-api
-        namespace: nstuning-dev
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
-    - select:
         kind: IngressRoute
         name: nstuning-api-health
         namespace: nstuning-dev
@@ -39,12 +33,6 @@
     namespace: nstuning-prod
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
-    - select:
-        kind: HelmRelease
-        name: nstuning-api
-        namespace: nstuning-prod
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
     - select:
         kind: IngressRoute
         name: nstuning-api-health

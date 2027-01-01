@@ -3,7 +3,6 @@ kind: HelmRelease
 metadata:
   name: blobby-volley-tournament
 spec:
-  releaseName: blobby-volley-tournament
   chart:
     spec:
       chart: blobby-volley-tournament
@@ -13,6 +12,3 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3

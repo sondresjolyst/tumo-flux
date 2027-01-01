@@ -3,7 +3,6 @@ kind: HelmRelease
 metadata:
   name: nstuning-app
 spec:
-  releaseName: nstuning-app
   chart:
     spec:
       chart: nstuning-app
@@ -13,6 +12,3 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3

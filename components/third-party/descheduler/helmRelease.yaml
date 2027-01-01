@@ -1,12 +1,9 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  annotations:
-    meta.helm.sh/release-namespace: kube-system
   name: descheduler
   namespace: kube-system
 spec:
-  releaseName: descheduler
   chart:
     spec:
       chart: descheduler
@@ -18,6 +15,3 @@ spec:
   values:
     kind: Deployment
   interval: 5m
-  install:
-    remediation:
-      retries: 3

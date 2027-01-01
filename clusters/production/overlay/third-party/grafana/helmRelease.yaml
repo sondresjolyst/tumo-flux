@@ -6,8 +6,16 @@ metadata:
 spec:
   values:
     ingress:
+      enabled: true
       ingressClassName: traefik
+      hosts:
+        - grafana.${dnsZone}
+      tls:
+        - secretName: tumo-wildcard-tls-cert
+          hosts:
+            - grafana.${dnsZone}
     env:
+      GF_SERVER_ROOT_URL: https://grafana.${dnsZone}
       GF_DATABASE_HOST: postgresql-prod.tumogroup.com:5432
       GF_DATABASE_NAME: grafana
       GF_DATABASE_USER: grafana-prod
@@ -25,6 +33,7 @@ spec:
             access: proxy
             isDefault: false
           - name: Prometheus
+            uid: PBFA97CFB590B2093
             type: prometheus
             url: http://prometheus-operator-prometheus.monitor.svc.cluster.local:9090
             access: proxy

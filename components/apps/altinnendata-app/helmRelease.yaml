@@ -3,7 +3,6 @@ kind: HelmRelease
 metadata:
   name: altinnendata-app
 spec:
-  releaseName: altinnendata-app
   chart:
     spec:
       chart: altinnendata-app
@@ -13,6 +12,3 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3
