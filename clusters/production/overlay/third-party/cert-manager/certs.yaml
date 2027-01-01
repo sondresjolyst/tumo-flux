@@ -9,11 +9,11 @@ spec:
   interval: 5m
   path: "./clusters/production/overlay/third-party/cert-manager/certs"
   postBuild:
+    substitute:
+      CERT_ISSUER: letsencrypt-prod
     substituteFrom:
       - kind: ConfigMap
         name: tumo-flux-config
-      - kind: Secret
-        name: cert-manager-certificate-values
   prune: true
   sourceRef:
     kind: GitRepository
