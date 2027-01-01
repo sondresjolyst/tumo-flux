@@ -31,14 +31,14 @@ All three layers use it.
    The URL comment lets the update workflow find and bump the version.
    Add `max-minor-step=N` after an ArtifactHub URL to bump at most N minor
    versions at a time.
-2. Use `${MY_CHART_VERSION}` in the chart source under `components`. That is
-   `spec.ref.tag` of an OCIRepository or `spec.chart.spec.version` of a
-   HelmRelease.
+2. Use `${MY_CHART_VERSION}` in the chart source under `components` or in the
+   overlay. That is `spec.ref.tag` of an OCIRepository or
+   `spec.chart.spec.version` of a HelmRelease.
 
-Both changes can merge in one PR. The layers read the ConfigMap on every
-reconcile, so no manual patch is needed. Leave the value unquoted, because
-the update workflow rewrites it as plain text. CI fails if YAML would read it
-as a number, such as `1.2`.
+Merge step 1 in its own PR first and let Flux apply it. Then merge step 2. A
+layer that builds before the key exists fills in an empty value. Leave the
+value unquoted, because the update workflow rewrites it as plain text. CI
+fails if YAML would read it as a number, such as `1.2`.
 
 ## Adding an app
 

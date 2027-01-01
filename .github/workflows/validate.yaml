@@ -160,11 +160,11 @@ jobs:
           set -euo pipefail
           bad=$(yq eval-all '
             select(.kind == "HelmRelease" and .spec.chart != null)
-            | select((.spec.chart.spec.version // "") == "")
+            | select((.spec.chart.spec.version // "") | test("^v?[0-9]+[.][0-9]+[.][0-9]+([-+][0-9A-Za-z.-]+)?$") | not)
             | .metadata.namespace + "/" + .metadata.name
           ' "${RUNNER_TEMP}"/rendered/*.yaml)
           if [ -n "${bad}" ]; then
-            echo "::error::HelmRelease without a chart version: ${bad}"
+            echo "::error::HelmRelease without a plain chart version: ${bad}"
             exit 1
           fi
           # Every OCIRepository must point at one chart version.
