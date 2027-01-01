@@ -1,26 +1,16 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-function create-pr() {
-    if [[ -z "${PR_BRANCH}" ]]; then
-        PR_BRANCH="flux-image-updates"
-    fi
+: "${PR_BRANCH:?}" "${PR_TITLE:?}"
 
-    if [[ -z "${PR_NAME}" ]]; then
-        PR_NAME="Automatic Helm chart versions"
-    fi
+# A fork can open a pull request from a branch with the same name.
+open_prs=$(gh pr list --head "${PR_BRANCH}" --state open --json isCrossRepository \
+    --jq 'map(select(.isCrossRepository | not)) | length')
+if [[ "${open_prs}" -gt 0 ]]; then
+    echo "A pull request for ${PR_BRANCH} is already open."
+    exit 0
+fi
 
-    if [[ $(git fetch origin && git branch --remotes) == *"origin/${PR_BRANCH}"* ]]; then
-        git switch "${PR_BRANCH}"
-        git pull
-        PR_STATE=$(gh pr view "${PR_BRANCH}" --json state --jq '.state')
-    else
-        PR_STATE="NONEXISTENT"
-    fi
-
-    if [[ "${PR_STATE}" != "OPEN" ]]; then
-        echo "Create PR"
-        gh pr create --title "${PR_NAME}" --base main --body "**automatic pull request**" --label "enhancement"
-    fi
-}
-
-create-pr 0
+echo "Create PR"
+gh pr create --head "${PR_BRANCH}" --base main --title "${PR_TITLE}" \
+    --body "**automatic pull request**" --label "enhancement"
