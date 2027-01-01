@@ -3,7 +3,6 @@ kind: HelmRelease
 metadata:
   name: pyttogpanne-app
 spec:
-  releaseName: pyttogpanne-app
   chart:
     spec:
       chart: pyttogpanne-app
@@ -13,6 +12,3 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3

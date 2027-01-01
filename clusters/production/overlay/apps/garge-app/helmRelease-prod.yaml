@@ -11,3 +11,7 @@ spec:
           paths:
             - path: /
               pathType: Prefix
+      traefik:
+        redirectFrom:
+          - host: garge.no
+            tlsSecretName: garge-wildcard-tls-cert

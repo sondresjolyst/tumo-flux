@@ -11,3 +11,7 @@ spec:
           paths:
             - path: /
               pathType: Prefix
+      traefik:
+        redirectFrom:
+          - host: nstuning.no
+            tlsSecretName: nstuning-wildcard-tls-cert

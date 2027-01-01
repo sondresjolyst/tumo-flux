@@ -7,12 +7,6 @@
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
     - select:
-        kind: HelmRelease
-        name: altinnendata-api
-        namespace: altinnendata-dev
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
-    - select:
         kind: IngressRoute
         name: altinnendata-api-health
         namespace: altinnendata-dev
@@ -39,12 +33,6 @@
     namespace: altinnendata-prod
     fieldPath: spec.values.ingress.hosts.0.host
   targets:
-    - select:
-        kind: HelmRelease
-        name: altinnendata-api
-        namespace: altinnendata-prod
-      fieldPaths:
-        - spec.values.ingress.tls.0.hosts.0
     - select:
         kind: IngressRoute
         name: altinnendata-api-health

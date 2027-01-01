@@ -3,7 +3,6 @@ kind: HelmRelease
 metadata:
   name: blobby-server
 spec:
-  releaseName: blobby-server
   chart:
     spec:
       chart: blobby-server
@@ -13,9 +12,6 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3
   values:
     resources:
       requests:

@@ -4,7 +4,6 @@ metadata:
   name: tumo-issues-app
   namespace: tumo-issues-prod
 spec:
-  releaseName: tumo-issues-app
   chart:
     spec:
       chart: tumo-issues-app
@@ -14,9 +13,6 @@ spec:
         name: tumogroup
         namespace: flux-system
   interval: 5m
-  install:
-    remediation:
-      retries: 3
   values:
     resources:
       requests:
