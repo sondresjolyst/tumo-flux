@@ -3,7 +3,9 @@ set -euo pipefail
 
 : "${PR_BRANCH:?}" "${PR_TITLE:?}"
 
-open_prs=$(gh pr list --head "${PR_BRANCH}" --state open --json number --jq 'length')
+# A fork can open a pull request from a branch with the same name.
+open_prs=$(gh pr list --head "${PR_BRANCH}" --state open --json isCrossRepository \
+    --jq 'map(select(.isCrossRepository | not)) | length')
 if [[ "${open_prs}" -gt 0 ]]; then
     echo "A pull request for ${PR_BRANCH} is already open."
     exit 0

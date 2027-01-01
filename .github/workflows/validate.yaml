@@ -37,8 +37,8 @@ jobs:
           downloads="${RUNNER_TEMP}/downloads"
           mkdir -p "${bin}" "${downloads}"
 
-          # install <release url> <archive> <checksum file> <binary>
-          install() {
+          # install_release <release url> <archive> <checksum file> <binary>
+          install_release() {
             local base="$1" archive="$2" checksums="$3" binary="$4"
             curl -fsSL -o "${downloads}/${archive}" "${base}/${archive}"
             curl -fsSL -o "${downloads}/${checksums}" "${base}/${checksums}"
@@ -46,11 +46,11 @@ jobs:
             tar -xzf "${downloads}/${archive}" -C "${bin}" "${binary}"
           }
 
-          install "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}" \
+          install_release "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}" \
             "kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" checksums.txt kustomize
-          install "https://github.com/fluxcd/flux2/releases/download/${FLUX_VERSION}" \
+          install_release "https://github.com/fluxcd/flux2/releases/download/${FLUX_VERSION}" \
             "flux_${FLUX_VERSION#v}_linux_amd64.tar.gz" "flux_${FLUX_VERSION#v}_checksums.txt" flux
-          install "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}" \
+          install_release "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}" \
             kubeconform-linux-amd64.tar.gz CHECKSUMS kubeconform
           echo "${bin}" >> "${GITHUB_PATH}"
 

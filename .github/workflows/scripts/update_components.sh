@@ -89,27 +89,41 @@ function is_newer() {
     [[ "${a}" != "${b}" && "$(printf '%s\n%s\n' "${a}" "${b}" | sort -V | tail -n 1)" == "${a}" ]]
 }
 
+# grep where no match is a normal answer. Any other failure is passed on.
+function grep_or_none() {
+    local status=0
+    grep "$@" || status=$?
+    ((status <= 1)) || return "${status}"
+}
+
 # Print "url tag-template" for every OCIRepository whose tag is set from the
 # given versions.yaml key. ArtifactHub can list a chart version before the OCI
 # registry that Flux pulls from has it, so the tag is checked there too.
 function oci_sources() {
     local key="$1"
-    local search=(components "clusters/${CLUSTER}")
-    local files file name template url
-    files=$(grep -rlE --include '*.yaml' "^    tag: [A-Za-z0-9._-]*\\$\\{${key}\\}" "${search[@]}" |
-        xargs -r grep -l '^kind: OCIRepository$') || return 0
-    while read -r file; do
+    local found file name template url
+    local repositories=() tagged=() named=()
+
+    found=$(grep_or_none -rl --include '*.yaml' '^kind: OCIRepository$' components "clusters/${CLUSTER}") || return
+    [[ -n "${found}" ]] || return 0
+    mapfile -t repositories <<<"${found}"
+
+    found=$(grep_or_none -lE "^    tag: [A-Za-z0-9._-]*\\$\\{${key}\\}" "${repositories[@]}") || return
+    [[ -n "${found}" ]] || return 0
+    mapfile -t tagged <<<"${found}"
+
+    for file in "${tagged[@]}"; do
         name=$(awk '/^  name:/ {print $2; exit}' "${file}")
         template=$(awk '/^    tag:/ {print $2; exit}' "${file}")
         # The url can sit in another file than the tag, under the same name.
-        # shellcheck disable=SC2016
-        url=$(grep -rlx --include '*.yaml' "  name: ${name}" "${search[@]}" |
-            xargs -r grep -l '^kind: OCIRepository$' |
-            xargs -r awk '/^  url: oci:\/\// {print $2; exit}') || url=""
+        found=$(grep_or_none -lx "  name: ${name}" "${repositories[@]}") || return
+        [[ -n "${found}" ]] || continue
+        mapfile -t named <<<"${found}"
+        url=$(awk '/^  url: oci:\/\// {print $2; exit}' "${named[@]}")
         if [[ -n "${url}" ]]; then
             echo "${url} ${template}"
         fi
-    done <<<"${files}"
+    done
 }
 
 # Succeed when the tag exists in the OCI repository, pulling anonymously.
@@ -129,7 +143,7 @@ function oci_tag_exists() {
     if [[ -n "${challenge}" ]]; then
         realm=$(sed -nE 's/.*realm="([^"]*)".*/\1/p' <<<"${challenge}")
         service=$(sed -nE 's/.*service="([^"]*)".*/\1/p' <<<"${challenge}")
-        token=$(curl "${realm}" --get --silent \
+        token=$(curl --url "${realm}" --get --silent \
             --data-urlencode "service=${service}" \
             --data-urlencode "scope=repository:${repo}:pull" |
             jq -er '.token // .access_token // empty') || return 1
@@ -141,17 +155,19 @@ function oci_tag_exists() {
     [[ "${status}" == 200 ]]
 }
 
+# $4 is the output of oci_sources for the key.
 function oci_tags_exist() {
-    local key="$1" version="$2" package="$3"
+    local key="$1" version="$2" package="$3" sources="$4"
     local url template tag
     local missing=false
     while read -r url template; do
+        [[ -n "${url}" ]] || continue
         tag="${template//"\${${key}}"/${version}}"
         if ! oci_tag_exists "${url}" "${tag}"; then
             printf "Skipping %s %s - tag %s not found in %s\n" "${package}" "${version}" "${tag}" "${url}"
             missing=true
         fi
-    done < <(oci_sources "${key}")
+    done <<<"${sources}"
     [[ "${missing}" == false ]]
 }
 
@@ -164,7 +180,7 @@ function parse_line() {
     local key value url datasource path owner max_minor_step=""
     local url_pattern='https://[^ >]+'
 
-    [[ "${line}" =~ ^[[:space:]]+([^[:space:]]+):[[:space:]]+([^[:space:]]+)[[:space:]] ]] || return 1
+    [[ "${line}" =~ ^[[:blank:]]+([^[:space:]]+):[[:blank:]]+([^[:space:]]+)[[:space:]] ]] || return 1
     key="${BASH_REMATCH[1]}"
     value="${BASH_REMATCH[2]}"
 
@@ -187,20 +203,33 @@ function parse_line() {
     printf '%s %s %s %s %s\n' "${key}" "${value}" "${datasource}" "${owner##*/}/${path##*/}" "${max_minor_step}"
 }
 
-# Old and new are literal data to awk (index and substr, not a regex), so a
-# version string can never act as a pattern.
+# Replace the value of the key on one line and keep the blanks between them.
+# Fail and leave the file alone when the line does not hold that key and
+# value. Key, old and new are literal data to awk (index and substr, not a
+# regex), so a version string can never act as a pattern.
 function set_value() {
     local line_number="$1" key="$2" old="$3" new="$4"
     local tmp
     tmp=$(mktemp)
-    old="${key}: ${old}" new="${key}: ${new}" ln="${line_number}" awk '
+    if ! key="${key}:" old="${old}" new="${new}" ln="${line_number}" awk '
         NR==(ENVIRON["ln"]+0) {
-            o=ENVIRON["old"]; n=ENVIRON["new"]
-            i=index($0, o)
-            if (i>0) $0=substr($0,1,i-1) n substr($0, i+length(o))
+            k=ENVIRON["key"]; o=ENVIRON["old"]; n=ENVIRON["new"]
+            i=index($0, k)
+            if (i>0) {
+                rest=substr($0, i+length(k))
+                blanks=match(rest, /^[ \t]+/) ? RLENGTH : 0
+                if (blanks>0 && substr(rest, blanks+1, length(o))==o) {
+                    $0=substr($0, 1, i-1) k substr(rest, 1, blanks) n substr(rest, blanks+1+length(o))
+                    replaced=1
+                }
+            }
         }
         { print }
-    ' "${VERSIONS_FILE}" >"${tmp}"
+        END { exit !replaced }
+    ' "${VERSIONS_FILE}" >"${tmp}"; then
+        rm -f "${tmp}"
+        return 1
+    fi
     mv "${tmp}" "${VERSIONS_FILE}"
 }
 
@@ -212,7 +241,7 @@ function commit_bump() {
 
 function bump_line() {
     local line_number="$1" line="$2"
-    local key current datasource repo max_minor_step package newest
+    local key current datasource repo max_minor_step package newest sources
 
     read -r key current datasource repo max_minor_step < <(parse_line "${line}") || return 0
     package="${repo##*/}"
@@ -240,12 +269,16 @@ function bump_line() {
         return 0
     fi
 
-    if ! oci_tags_exist "${key}" "${newest}" "${package}"; then
+    sources=$(oci_sources "${key}")
+    if ! oci_tags_exist "${key}" "${newest}" "${package}" "${sources}"; then
         return 0
     fi
 
+    if ! set_value "${line_number}" "${key}" "${current}" "${newest}"; then
+        printf "Skipping %s %s - could not rewrite %s in %s\n" "${package}" "${newest}" "${key}" "${VERSIONS_FILE}"
+        return 0
+    fi
     printf "New version for %s available: %s -> %s\n" "${package}" "${current}" "${newest}"
-    set_value "${line_number}" "${key}" "${current}" "${newest}"
     commit_bump "${package}" "${current}" "${newest}"
     changed=true
 }
