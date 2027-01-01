@@ -4,7 +4,6 @@ metadata:
   name: metallb
   namespace: metallb-system
 spec:
-  releaseName: metallb
   chartRef:
     kind: OCIRepository
     name: metallb

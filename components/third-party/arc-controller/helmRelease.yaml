@@ -4,7 +4,6 @@ metadata:
   name: arc-controller
   namespace: arc-systems
 spec:
-  releaseName: arc-controller
   chartRef:
     kind: OCIRepository
     name: arc-controller
@@ -13,8 +12,6 @@ spec:
   # Helm never upgrades CRDs on its own, so Flux replaces them on every install and upgrade.
   install:
     crds: CreateReplace
-    remediation:
-      retries: 3
   upgrade:
     crds: CreateReplace
   values:

@@ -15,9 +15,6 @@ spec:
     # Provides the iscsi-scratch class for the work volume.
     - name: democratic-csi-iscsi
       namespace: democratic-csi
-  install:
-    remediation:
-      retries: 3
   # Recreates a scale set or Role that was deleted by hand. The controller only adds
   # annotations, labels, finalizers and spec.runnerScaleSetName, which the chart does not set.
   driftDetection:

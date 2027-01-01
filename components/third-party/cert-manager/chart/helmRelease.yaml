@@ -4,7 +4,6 @@ metadata:
   name: cert-manager
   namespace: cert-manager
 spec:
-  releaseName: cert-manager
   chartRef:
     kind: OCIRepository
     name: cert-manager
@@ -20,11 +19,8 @@ spec:
       strategy: rollback
       remediateLastFailure: true
   values:
-    resources:
-      requests:
-        cpu: "50m"
-        memory: "128Mi"
-    installCRDs: true
+    crds:
+      enabled: true
     global:
       rbac:
         create: true
