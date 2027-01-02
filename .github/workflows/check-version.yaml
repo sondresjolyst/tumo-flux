@@ -12,6 +12,7 @@ jobs:
     name: Check for new versions
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
       pull-requests: write
 
@@ -34,3 +35,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_TITLE: "chore(production): automatic pull request"
         run: bash .github/workflows/scripts/create_pr.sh
+
+      - name: Run validate on the update branch
+        if: ${{ steps.checkversion.outputs.changed == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run validate.yaml --ref "${PR_BRANCH}"
