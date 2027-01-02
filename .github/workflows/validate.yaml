@@ -223,6 +223,11 @@ jobs:
           status=0
           for file in components/third-party/grafana/alerting/*; do
             key=$(basename "${file}")
+            # Grafana skips a rule file whose name does not end in .yaml, .yml or .json.
+            if [[ "${key}" != *.yaml ]]; then
+              echo "::error::${file} must have a name that ends in .yaml"
+              status=1
+            fi
             if ! yq eval '.' "${file}" > /dev/null; then
               echo "::error::${file} is not valid YAML"
               status=1
@@ -244,6 +249,7 @@ jobs:
       - name: Check Grafana accepts the alert rules
         run: |
           set -euo pipefail
+          trap 'docker rm --force grafana-alert-rules > /dev/null 2>&1 || true' EXIT
           rendered="${RUNNER_TEMP}/rendered/infrastructure-controllers.yaml"
           work="${RUNNER_TEMP}/grafana"
           mkdir -p "${work}/alerting"
@@ -270,9 +276,15 @@ jobs:
               "${work}/chart.yaml" > "${work}/alerting/${key}"
           done
           # Grafana keeps one rule for a repeated uid and logs no error.
-          duplicates=$(yq eval --no-doc '.groups[].rules[].uid' "${work}"/alerting/* | sort | uniq -d | paste -sd ' ')
+          duplicates=$(yq eval --no-doc '.groups[].rules[].uid | select(. != null)' "${work}"/alerting/* | sort | uniq -d | paste -sd ' ')
           if [ -n "${duplicates}" ]; then
             echo "::error::Rule uid used more than once in components/third-party/grafana/alerting: ${duplicates}"
+            exit 1
+          fi
+          # Grafana provisions a rule whose condition names no refId and logs no error.
+          unmatched=$(yq eval-all --no-doc '[.groups[].rules[] | select(has("condition")) | select([.condition] - [.data[].refId] | length > 0) | .uid + " has condition " + .condition] | join(", ")' "${work}"/alerting/*)
+          if [ -n "${unmatched}" ]; then
+            echo "::error::Rule condition matches no refId in the data of that rule: ${unmatched}"
             exit 1
           fi
           image=$(yq eval --exit-status 'select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == "grafana") | .image' "${work}/chart.yaml")
@@ -285,9 +297,13 @@ jobs:
             docker logs grafana-alert-rules > "${work}/grafana.log" 2>&1
             grep -q 'msg="finished to provision alerting"' "${work}/grafana.log"
           do
-            if [ "${running}" != "true" ] || [ "${SECONDS}" -ge "${deadline}" ]; then
-              echo "::error::Grafana ${image} did not provision the alert rules in components/third-party/grafana/alerting"
+            if [ "${running}" != "true" ]; then
+              echo "::error::Grafana ${image} exited before it provisioned the alert rules in components/third-party/grafana/alerting"
               grep 'logger=provisioning.* level=error' "${work}/grafana.log" || tail -n 20 "${work}/grafana.log"
+              exit 1
+            elif [ "${SECONDS}" -ge "${deadline}" ]; then
+              echo "::error::Grafana ${image} did not log 'finished to provision alerting' within 120 s. A new Grafana version may word that line differently."
+              grep 'logger=provisioning.alerting' "${work}/grafana.log" || true
               exit 1
             fi
             sleep 1
