@@ -16,7 +16,7 @@ patches:
   # These run two jobs at a time. This comes after the shared values so it wins.
   # The liz-sensors release builds four firmware types.
   # The tumo-platform lint jobs are light.
-  # Every treeclicker job runs here and takes about 5 minutes with pod start.
+  # The treeclicker tests, image builds and Android releases take about 5 minutes with pod start.
   - target:
       kind: HelmRelease
       name: (liz-sensors|tumo-platform|treeclicker)-tumo-runner
@@ -74,8 +74,8 @@ patches:
           name: postgres-data
           emptyDir:
             sizeLimit: 1Gi
-  # Release, tag, chart and review jobs only run git, gh and release-please.
-  # They get small pods on local disk, so they start without waiting for the API tests.
+  # Release, tag, chart and review jobs need no Postgres, Gradle or image build.
+  # They get small pods, so they start without waiting for the API tests.
   - target:
       kind: HelmRelease
       name: treeclicker-tumo-runner-light
@@ -93,14 +93,8 @@ patches:
           requests:
             cpu: "1"
             memory: 2Gi
-            ephemeral-storage: 10Gi
+            ephemeral-storage: 5Gi
           limits:
             cpu: "1"
             memory: 2Gi
-            ephemeral-storage: 10Gi
-      - op: replace
-        path: /spec/values/template/spec/volumes/0
-        value:
-          name: work
-          emptyDir:
-            sizeLimit: 8Gi
+            ephemeral-storage: 5Gi

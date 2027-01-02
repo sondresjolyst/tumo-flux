@@ -127,8 +127,8 @@ repos.
 - Each repo's main scale set has the label `tumo-runner`, so a workflow uses
   `runs-on: tumo-runner`.
 - `treeclicker-tumo-runner-light` has the label `tumo-runner-light`. It is for
-  treeclicker jobs that only run git, gh or release-please. Its pods get 1 CPU,
-  2Gi of memory and an emptyDir work volume on local disk instead of iSCSI.
+  treeclicker jobs that need no Postgres, Gradle or image build. Its pods get
+  1 CPU and 2Gi of memory.
 - ARC sends `scaleSetLabels` to GitHub only when it creates a scale set. To
   change a label, delete the scale set's HelmRelease and add it again.
 
