@@ -271,7 +271,7 @@ jobs:
           done
           image=$(yq eval --exit-status 'select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == "grafana") | .image' "${work}/chart.yaml")
 
-          docker run --detach --name grafana-alert-rules --network none \
+          docker run --detach --quiet --name grafana-alert-rules --network none \
             --volume "${work}/alerting:/etc/grafana/provisioning/alerting:ro" "${image}" > /dev/null
           deadline=$((SECONDS + 120))
           # Grafana logs this line once every rule file is loaded, and exits when one is rejected.
