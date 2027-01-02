@@ -5,6 +5,7 @@ resources:
 - helmRelease-liz-sensors.yaml
 - helmRelease-pyttogpanne-mobile.yaml
 - helmRelease-treeclicker.yaml
+- helmRelease-treeclicker-light.yaml
 - helmRelease-tumo-platform.yaml
 patches:
   # Every scale set in arc-runners gets the shared values. Each repo only adds its own HelmRelease.
@@ -73,3 +74,33 @@ patches:
           name: postgres-data
           emptyDir:
             sizeLimit: 1Gi
+  # Release, tag, chart and review jobs only run git, gh and release-please.
+  # They get small pods on local disk, so they start without waiting for the API tests.
+  - target:
+      kind: HelmRelease
+      name: treeclicker-tumo-runner-light
+    patch: |-
+      - op: replace
+        path: /spec/values/scaleSetLabels
+        value:
+          - tumo-runner-light
+      - op: replace
+        path: /spec/values/maxRunners
+        value: 4
+      - op: replace
+        path: /spec/values/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: "1"
+            memory: 2Gi
+            ephemeral-storage: 10Gi
+          limits:
+            cpu: "1"
+            memory: 2Gi
+            ephemeral-storage: 10Gi
+      - op: replace
+        path: /spec/values/template/spec/volumes/0
+        value:
+          name: work
+          emptyDir:
+            sizeLimit: 8Gi

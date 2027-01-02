@@ -124,8 +124,11 @@ repos.
   Workflows need no settings for it.
 - If the NAS or democratic-csi is down, runner pods stay Pending and jobs wait
   until GitHub times them out.
-- Every scale set has the label `tumo-runner`, so a workflow uses
+- Each repo's main scale set has the label `tumo-runner`, so a workflow uses
   `runs-on: tumo-runner`.
+- `treeclicker-tumo-runner-light` has the label `tumo-runner-light`. It is for
+  treeclicker jobs that only run git, gh or release-please. Its pods get 1 CPU,
+  2Gi of memory and an emptyDir work volume on local disk instead of iSCSI.
 - ARC sends `scaleSetLabels` to GitHub only when it creates a scale set. To
   change a label, delete the scale set's HelmRelease and add it again.
 
