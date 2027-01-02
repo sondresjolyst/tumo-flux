@@ -240,3 +240,49 @@ jobs:
             fi
           done
           exit "${status}"
+
+      - name: Check Grafana accepts the alert rules
+        run: |
+          set -euo pipefail
+          rendered="${RUNNER_TEMP}/rendered/infrastructure-controllers.yaml"
+          work="${RUNNER_TEMP}/grafana"
+          mkdir -p "${work}/alerting"
+          release='select(.kind == "HelmRelease" and .metadata.name == "grafana")'
+          source='select(.kind == "OCIRepository" and .metadata.name == "grafana")'
+
+          # The chart renders the rule files as templates, so Grafana reads the chart output and
+          # not the files in git. The values are merged as the helm-controller merges them.
+          values=()
+          while read -r configmap key; do
+            CONFIGMAP="${configmap}" KEY="${key}" yq eval --exit-status \
+              'select(.kind == "ConfigMap" and .metadata.name == strenv(CONFIGMAP)) | .data[strenv(KEY)]' \
+              "${rendered}" > "${work}/${configmap}-${key}"
+            values+=(--values "${work}/${configmap}-${key}")
+          done < <(yq eval "${release} | .spec.valuesFrom[] | .name + \" \" + .valuesKey" "${rendered}")
+          yq eval "${release} | .spec.values" "${rendered}" > "${work}/values.yaml"
+          helm template grafana "$(yq eval "${source} | .spec.url" "${rendered}")" \
+            --version "$(yq eval "${source} | .spec.ref.tag" "${rendered}")" \
+            "${values[@]}" --values "${work}/values.yaml" > "${work}/chart.yaml"
+
+          for file in components/third-party/grafana/alerting/*; do
+            key=$(basename "${file}")
+            KEY="${key}" yq eval --exit-status 'select(.kind == "ConfigMap" and .metadata.name == "grafana") | .data[strenv(KEY)]' \
+              "${work}/chart.yaml" > "${work}/alerting/${key}"
+          done
+          image=$(yq eval --exit-status 'select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == "grafana") | .image' "${work}/chart.yaml")
+
+          docker run --detach --name grafana-alert-rules --network none \
+            --volume "${work}/alerting:/etc/grafana/provisioning/alerting:ro" "${image}" > /dev/null
+          deadline=$((SECONDS + 120))
+          # Grafana logs this line once every rule file is loaded, and exits when one is rejected.
+          until running=$(docker inspect --format '{{.State.Running}}' grafana-alert-rules)
+            docker logs grafana-alert-rules > "${work}/grafana.log" 2>&1
+            grep -q 'msg="finished to provision alerting"' "${work}/grafana.log"
+          do
+            if [ "${running}" != "true" ] || [ "${SECONDS}" -ge "${deadline}" ]; then
+              echo "::error::Grafana ${image} did not provision the alert rules in components/third-party/grafana/alerting"
+              grep 'logger=provisioning.* level=error' "${work}/grafana.log" || tail -n 20 "${work}/grafana.log"
+              exit 1
+            fi
+            sleep 1
+          done
