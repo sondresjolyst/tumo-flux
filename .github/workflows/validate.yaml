@@ -269,6 +269,12 @@ jobs:
             KEY="${key}" yq eval --exit-status 'select(.kind == "ConfigMap" and .metadata.name == "grafana") | .data[strenv(KEY)]' \
               "${work}/chart.yaml" > "${work}/alerting/${key}"
           done
+          # Grafana keeps one rule for a repeated uid and logs no error.
+          duplicates=$(yq eval --no-doc '.groups[].rules[].uid' "${work}"/alerting/* | sort | uniq -d | paste -sd ' ')
+          if [ -n "${duplicates}" ]; then
+            echo "::error::Rule uid used more than once in components/third-party/grafana/alerting: ${duplicates}"
+            exit 1
+          fi
           image=$(yq eval --exit-status 'select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == "grafana") | .image' "${work}/chart.yaml")
 
           docker run --detach --quiet --name grafana-alert-rules --network none \
