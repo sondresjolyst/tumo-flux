@@ -5,7 +5,6 @@ resources:
 - helmRelease-liz-sensors.yaml
 - helmRelease-pyttogpanne-mobile.yaml
 - helmRelease-treeclicker.yaml
-- helmRelease-treeclicker-light.yaml
 - helmRelease-tumo-platform.yaml
 patches:
   # Every scale set in arc-runners gets the shared values. Each repo only adds its own HelmRelease.
@@ -74,11 +73,11 @@ patches:
           name: postgres-data
           emptyDir:
             sizeLimit: 1Gi
-  # Release, tag, chart and review jobs need no Postgres, Gradle or image build.
-  # They get small pods, so they start without waiting for the API tests.
+  # Each repo file also holds a light scale set, for jobs that need no Postgres, Gradle, firmware or image build.
+  # They get small pods, so they start without waiting for the tests and builds.
   - target:
       kind: HelmRelease
-      name: treeclicker-tumo-runner-light
+      name: .*-tumo-runner-light
     patch: |-
       - op: replace
         path: /spec/values/scaleSetLabels

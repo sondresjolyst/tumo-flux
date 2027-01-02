@@ -126,9 +126,10 @@ repos.
   until GitHub times them out.
 - Each repo's main scale set has the label `tumo-runner`, so a workflow uses
   `runs-on: tumo-runner`.
-- `treeclicker-tumo-runner-light` has the label `tumo-runner-light`. It is for
-  treeclicker jobs that need no Postgres, Gradle or image build. Its pods get
-  1 CPU and 2Gi of memory.
+- Each repo also has a light scale set, `<repo>-tumo-runner-light`, with the
+  label `tumo-runner-light`. It is for jobs that need no Postgres, Gradle,
+  firmware or image build, such as release-please, review requests and lint.
+  Its pods get 1 CPU and 2Gi of memory, and up to 4 run at a time.
 - ARC sends `scaleSetLabels` to GitHub only when it creates a scale set. To
   change a label, delete the scale set's HelmRelease and add it again.
 
@@ -150,9 +151,9 @@ runners on public repos, because a pull request from a fork could run code on
 them.
 
 1. Install the GitHub App on the repo.
-2. Add a HelmRelease in `components/third-party/tumo-runner`, named
-   `<repo>-tumo-runner`, with only `githubConfigUrl` in its values. Copy
-   `helmRelease-treeclicker.yaml`.
+2. Add a file in `components/third-party/tumo-runner` with two HelmReleases,
+   `<repo>-tumo-runner` and `<repo>-tumo-runner-light`, with only
+   `githubConfigUrl` in their values. Copy `helmRelease-treeclicker.yaml`.
 3. List the file under `resources` in
    `components/third-party/tumo-runner/kustomization.yaml`. The shared values
    come from `helmRelease.yaml` there.
