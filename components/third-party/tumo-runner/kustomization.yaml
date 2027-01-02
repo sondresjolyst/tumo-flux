@@ -7,14 +7,13 @@ resources:
 - helmRelease-treeclicker.yaml
 - helmRelease-tumo-platform.yaml
 patches:
-  # Every scale set in arc-runners gets the shared values. Each repo only adds its own HelmRelease.
+  # Every scale set in arc-runners gets the shared values. Each repo only adds its two HelmReleases.
   - path: helmRelease.yaml
     target:
       kind: HelmRelease
       namespace: arc-runners
   # These run two jobs at a time. This comes after the shared values so it wins.
   # The liz-sensors release builds four firmware types.
-  # The tumo-platform lint jobs are light.
   # The treeclicker tests, image builds and Android releases take about 5 minutes with pod start.
   - target:
       kind: HelmRelease
