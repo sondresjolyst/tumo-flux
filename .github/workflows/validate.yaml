@@ -212,3 +212,31 @@ jobs:
             echo "::error::Add these HelmRelease namespaces to clusters/production/notifications.yaml: ${missing}"
             exit 1
           fi
+
+      - name: Check every Grafana alert file is loaded
+        run: |
+          set -euo pipefail
+          # The generator copies the files as text, so they are parsed here.
+          rendered="${RUNNER_TEMP}/rendered/infrastructure-controllers.yaml"
+          generated=$(yq eval 'select(.kind == "ConfigMap" and (.metadata.name | test("^grafana-alerting-"))) | .data | keys | .[]' "${rendered}")
+          loaded=$(yq eval 'select(.kind == "HelmRelease" and .metadata.name == "grafana") | .spec.valuesFrom[].valuesKey' "${rendered}")
+          status=0
+          for file in components/third-party/grafana/alerting/*; do
+            key=$(basename "${file}")
+            if ! yq eval '.' "${file}" > /dev/null; then
+              echo "::error::${file} is not valid YAML"
+              status=1
+            elif [ "$(KEY="${key}" yq eval '(keys | length) == 1 and has("alerting") and (.alerting | length) == 1 and (.alerting | has(strenv(KEY)))' "${file}" || true)" != "true" ]; then
+              echo "::error::${file} must hold only the key alerting, with the single key ${key} under it"
+              status=1
+            fi
+            if ! grep -qxF "${key}" <<< "${generated}"; then
+              echo "::error::${file} is not in the files list of the grafana-alerting generator"
+              status=1
+            fi
+            if ! grep -qxF "${key}" <<< "${loaded}"; then
+              echo "::error::${file} has no valuesFrom entry with valuesKey ${key} in the Grafana HelmRelease"
+              status=1
+            fi
+          done
+          exit "${status}"

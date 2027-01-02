@@ -9,6 +9,20 @@ spec:
     name: grafana
     namespace: flux-system
   interval: 5m
+  # Grafana-managed alerts. They go to the default notification policy.
+  valuesFrom:
+    - kind: ConfigMap
+      name: grafana-alerting
+      valuesKey: backups.yaml
+    - kind: ConfigMap
+      name: grafana-alerting
+      valuesKey: databases.yaml
+    - kind: ConfigMap
+      name: grafana-alerting
+      valuesKey: monitoring.yaml
+    - kind: ConfigMap
+      name: grafana-alerting
+      valuesKey: nodes.yaml
   values:
     resources:
       requests:

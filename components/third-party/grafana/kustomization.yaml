@@ -15,3 +15,19 @@ configMapGenerator:
     annotations:
       # Grafana variables such as ${__from} in dashboard JSON are not Flux substitutions.
       kustomize.toolkit.fluxcd.io/substitute: disabled
+# Alert rules kept in git, one Helm values file per rule group. The ConfigMap name carries a
+# content hash, so a rule change upgrades the release. The chart renders the files as templates,
+# so an alert template such as {{ $labels.node }} is wrapped as {{`{{ $labels.node }}`}}.
+- name: grafana-alerting
+  namespace: monitor
+  files:
+  - alerting/backups.yaml
+  - alerting/databases.yaml
+  - alerting/monitoring.yaml
+  - alerting/nodes.yaml
+  options:
+    annotations:
+      # A ${...} in rule text is not a Flux substitution.
+      kustomize.toolkit.fluxcd.io/substitute: disabled
+configurations:
+- kustomizeconfig.yaml
