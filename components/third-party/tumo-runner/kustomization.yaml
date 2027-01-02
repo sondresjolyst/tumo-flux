@@ -7,15 +7,14 @@ resources:
 - helmRelease-treeclicker.yaml
 - helmRelease-tumo-platform.yaml
 patches:
-  # Every scale set in arc-runners gets the shared values. Each repo only adds its own HelmRelease.
+  # Every scale set in arc-runners gets the shared values. Each repo only adds its two HelmReleases.
   - path: helmRelease.yaml
     target:
       kind: HelmRelease
       namespace: arc-runners
   # These run two jobs at a time. This comes after the shared values so it wins.
   # The liz-sensors release builds four firmware types.
-  # The tumo-platform lint jobs are light.
-  # Every treeclicker job runs here and takes about 5 minutes with pod start.
+  # The treeclicker tests, image builds and Android releases take about 5 minutes with pod start.
   - target:
       kind: HelmRelease
       name: (liz-sensors|tumo-platform|treeclicker)-tumo-runner
@@ -73,3 +72,27 @@ patches:
           name: postgres-data
           emptyDir:
             sizeLimit: 1Gi
+  # Each repo file also holds a light scale set, for jobs that need no Postgres, Gradle, firmware or image build.
+  # They get small pods, so they start without waiting for the tests and builds.
+  - target:
+      kind: HelmRelease
+      name: .*-tumo-runner-light
+    patch: |-
+      - op: replace
+        path: /spec/values/scaleSetLabels
+        value:
+          - tumo-runner-light
+      - op: replace
+        path: /spec/values/maxRunners
+        value: 4
+      - op: replace
+        path: /spec/values/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: "1"
+            memory: 2Gi
+            ephemeral-storage: 5Gi
+          limits:
+            cpu: "1"
+            memory: 2Gi
+            ephemeral-storage: 5Gi
