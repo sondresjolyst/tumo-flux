@@ -121,7 +121,8 @@ alerting:
                 The Postgres metric alerts are blind for this server, or the server is down or out of
                 connection slots. Check the postgres-exporter pod logs in monitor. A rejected password,
                 a certificate error, "remaining connection slots are reserved" or "too many connections
-                for role" shows there. The Secret comes from the tumo-platform postgresql bootstrap.
+                for role" shows there. The Secret is applied by the secrets Kustomization from
+                tumo-platform. The postgresql bootstrap there sets the password on the server.
           - uid: postgres-temp-files
             title: "Databases: queries spill to temp files"
             condition: B
