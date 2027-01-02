@@ -5,7 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   type: discord
-  # Created by scripts/flux/bootstrap.sh in tumo-platform.
+  # Applied by the secrets Kustomization from tumo-platform.
   secretRef:
     name: discord-webhook
 ---

@@ -1,6 +1,6 @@
 # One container per Postgres server, because the exporter takes one connection.
-# The tumo-platform postgresql bootstrap creates the pg_monitor users and writes the
-# Secrets postgres-exporter-prod and postgres-exporter-dev.
+# The tumo-platform postgresql bootstrap creates the pg_monitor users. The secrets
+# Kustomization applies the Secrets postgres-exporter-prod and postgres-exporter-dev.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
