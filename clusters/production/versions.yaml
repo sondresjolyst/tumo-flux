@@ -18,7 +18,7 @@ data:
   NSTUNING_API_VERSION: 0.2.5 # https://artifacthub.io/packages/helm/tumogroup/nstuning-api
   NSTUNING_APP_VERSION: 0.1.43 # https://artifacthub.io/packages/helm/tumogroup/nstuning-app
   ALTINNENDATA_API_VERSION: 0.2.7 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-api
-  ALTINNENDATA_APP_VERSION: 0.1.61 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-app
+  ALTINNENDATA_APP_VERSION: 0.1.62 # https://artifacthub.io/packages/helm/tumogroup/altinnendata-app
   PYTTOGPANNE_API_VERSION: 0.2.5 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-api
   PYTTOGPANNE_APP_VERSION: 0.1.22 # https://artifacthub.io/packages/helm/tumogroup/pyttogpanne-app
   TREECLICKER_API_VERSION: 0.2.3 # https://artifacthub.io/packages/helm/tumogroup/treeclicker-api
