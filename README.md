@@ -17,6 +17,12 @@ Flux components, the `cluster-versions` ConfigMap in
 Each layer substitutes `${VARIABLE}` from the `cluster-versions`,
 `cluster-settings` and `tumo-flux-config` ConfigMaps.
 
+`clusters/production/secrets.yaml` adds the `tumo-platform` GitRepository and
+the `secrets` Kustomization. It applies `secrets/production` from that
+repository and decrypts it with SOPS and the `sops-age` Secret. It runs as the
+`secrets-reconciler` ServiceAccount, which may only get, create and patch
+Secrets. It substitutes no variables and no layer depends on it.
+
 The manifests live in `components`. Our own apps are in `components/apps`.
 Everything else is in `components/third-party`. What only production sets
 lives in `clusters/production/overlay`, with the same two folders. A layer

@@ -5,6 +5,7 @@ resources:
   - versions.yaml
   - settings.yaml
   - layers.yaml
+  - secrets.yaml
   - notifications.yaml
 patches:
   - target:
