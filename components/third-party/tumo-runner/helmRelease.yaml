@@ -24,7 +24,7 @@ spec:
     # Workflows pick it with this label, so every repo uses runs-on: tumo-runner.
     scaleSetLabels:
       - tumo-runner
-    # Created by the tumo-platform bootstrap script. The GitHub App is installed on every repo that uses these runners.
+    # Applied by the secrets Kustomization from tumo-platform. The GitHub App is installed on every repo that uses these runners.
     githubConfigSecret: arc-github-app
     # Required because the controller watches a single namespace.
     controllerServiceAccount:

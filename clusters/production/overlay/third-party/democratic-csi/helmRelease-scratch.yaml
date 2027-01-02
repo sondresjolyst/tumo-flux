@@ -40,7 +40,7 @@ spec:
           controller-expand-secret:
     volumeSnapshotClasses: []
     driver:
-      # Created by the tumo-platform bootstrap script. It puts datasets under their own parent with sync disabled.
+      # Applied by the secrets Kustomization from tumo-platform. It puts datasets under their own parent with sync disabled.
       existingConfigSecret: api-key-secret-scratch
       config:
         driver: freenas-api-nfs

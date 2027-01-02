@@ -71,26 +71,26 @@ product `garge`:
 
 Four democratic-csi releases provision volumes on the NAS. Each has one
 StorageClass and one config secret, which must exist before the release
-installs.
+installs. The `secrets` Kustomization applies the config secrets and
+`iscsi-chap` from tumo-platform. `scripts/democratic-csi/bootstrap.sh` in
+tumo-platform sets up the NAS.
 
 - `nfs` comes from the first release, `democratic-csi`. Its datasets stay on
   the NAS when a PVC is deleted. Its config secret is `api-key-secret`.
 - `nfs-scratch` comes from the second release, `democratic-csi-scratch`. Its
   datasets have ZFS sync turned off, which makes small writes fast. Use it
-  only for data that can be lost. Its config secret `api-key-secret-scratch`
-  comes from `scripts/democratic-csi/bootstrap.sh` in tumo-platform.
+  only for data that can be lost. Its config secret is
+  `api-key-secret-scratch`.
 - `iscsi-scratch` comes from the third release, `democratic-csi-iscsi`, with
   the `freenas-api-iscsi` driver. Use it only for data that can be lost. Its
-  config secret `api-key-secret-iscsi` comes from a tumo-platform bootstrap
-  script. The nodes need the iSCSI initiator, which Ubuntu ships.
+  config secret is `api-key-secret-iscsi`. The nodes need the iSCSI
+  initiator, which Ubuntu ships.
 - `iscsi` comes from the fourth release, `democratic-csi-iscsi-persistent`,
   with the same driver, portal and initiator group. It is for data worth
   keeping. Its zvols keep the ZFS default sync and stay on the NAS when a PVC
-  is deleted. Its config secret `api-key-secret-iscsi-persistent` comes from
-  the same bootstrap script.
+  is deleted. Its config secret is `api-key-secret-iscsi-persistent`.
 - Both iSCSI releases log in with CHAP. The user and secret come from the
-  Secret `iscsi-chap`, which the same bootstrap script writes. Both releases
-  fail to reconcile until it exists.
+  Secret `iscsi-chap`. Both releases fail to reconcile until it exists.
 
 ## GitHub Actions runners
 
@@ -110,7 +110,7 @@ repos.
   are too old, so Renovate bumps the tag and digest in the shared runner
   values.
 - One GitHub App is installed on every repo that uses the runners. The
-  tumo-platform bootstrap script creates its secret `arc-github-app` in
+  `secrets` Kustomization applies its secret `arc-github-app` in
   `arc-runners`.
 - Runner pods run as a non-root user without a service account token. They
   reach only DNS and the public internet.

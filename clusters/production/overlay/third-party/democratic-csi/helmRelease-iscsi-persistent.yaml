@@ -4,7 +4,7 @@ metadata:
   name: democratic-csi-iscsi-persistent
   namespace: democratic-csi
 spec:
-  # The CHAP user and secret for node logins. The tumo-platform bootstrap script creates iscsi-chap.
+  # The CHAP user and secret for node logins. The secrets Kustomization applies iscsi-chap from tumo-platform.
   # The backslashes keep the dots in the node-db key names.
   valuesFrom:
     - kind: Secret
@@ -58,7 +58,7 @@ spec:
           controller-expand-secret:
     volumeSnapshotClasses: []
     driver:
-      # Created by the tumo-platform bootstrap script. Its zvols keep the ZFS default sync.
+      # Applied by the secrets Kustomization from tumo-platform. Its zvols keep the ZFS default sync.
       existingConfigSecret: api-key-secret-iscsi-persistent
       config:
         driver: freenas-api-iscsi
